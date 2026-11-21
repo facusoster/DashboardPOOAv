@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Detalle Aplicación</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Detalle Aplicación')}"></head>
 
 <body>
 
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Detalle Aplicación</h1>
+    <div class="app-shell">
 
-    <p>
+        <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES / DETALLE', title='Detalle Aplicación')}"></header>
+
+                <p>
         ID:
         <span th:text="${monitoredApplication.id}"></span>
     </p>
@@ -33,12 +48,12 @@
     </p>
 
     <p>
-        Criticality:
+        Criticidad:
         <span th:text="${monitoredApplication.criticality}"></span>
     </p>
 
     <p>
-        ExternalId:
+        ID externo:
         <span th:text="${monitoredApplication.externalId}"></span>
     </p>
 
@@ -49,16 +64,17 @@
 
     <hr>
 
-    <h2>Application Health</h2>
+    <h2>Estado de la Aplicación</h2>
 
     <p>
         Estado actual:
-        <strong th:text="${applicationHealth.currentStatus}">
-        </strong>
+        <span class="status-badge"
+              th:classappend="${applicationHealth.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(applicationHealth.currentStatus) : ' status-badge--unknown'}"
+              th:text="${applicationHealth.currentStatus}"></span>
     </p>
 
     <p>
-        Health Score:
+        Puntaje de salud:
         <strong th:text="${applicationHealth.healthScore}">
         </strong>
     </p>
@@ -118,7 +134,7 @@
     <table border="1">
 
         <tr>
-            <th>External ID</th>
+            <th>ID EXTERNO</th>
             <th>Estado</th>
             <th>HTTP</th>
             <th>Duración (ms)</th>
@@ -129,7 +145,11 @@
 
             <td th:text="${result.externalId}"></td>
 
-            <td th:text="${result.status}"></td>
+            <td>
+                <span class="status-badge"
+                      th:classappend="${result.status != null ? ' status-badge--' + #strings.toLowerCase(result.status) : ' status-badge--unknown'}"
+                      th:text="${result.status}"></span>
+            </td>
 
             <td th:text="${result.httpStatus}"></td>
 
@@ -150,6 +170,12 @@
     <a th:href="@{/applications/edit/{id}(id=${monitoredApplication.id})}">
         Editar
     </a>
+
+            </main>
+
+        </div>
+
+    </div>
 
 </body>
 

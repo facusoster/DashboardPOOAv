@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Aplicación</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Aplicación')}"></head>
 
 <body>
 
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1 th:text="${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'}"></h1>
+    <div class="app-shell">
 
-    <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
+        <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title=${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'})}"></header>
+
+                <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
 
         <!-- ID: se envía únicamente al editar -->
         <input type="hidden" th:field="*{id}">
@@ -38,7 +53,7 @@
 
         <br><br>
 
-        Criticality:
+        Criticidad:
 
         <select th:field="*{criticality}" required>
             <option value="Low">Low</option>
@@ -63,6 +78,12 @@
         <a th:href="@{/applications}">Cancelar</a>
 
     </form>
+
+            </main>
+
+        </div>
+
+    </div>
 
 </body>
 

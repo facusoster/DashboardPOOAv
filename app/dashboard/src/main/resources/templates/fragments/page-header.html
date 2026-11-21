@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<header th:fragment="pageHeader(section, title)" class="page-header">
+    <span class="page-header__eyebrow" th:text="${section}">[00] / DASHBOARD</span>
+    <h1 class="page-header__title" th:text="${title}">Dashboard de Monitoreo</h1>
+</header>
+
+</body>
+
+</html>

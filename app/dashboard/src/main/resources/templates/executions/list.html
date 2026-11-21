@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Ejecuciones</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Ejecuciones')}"></head>
 
 <body>
 
-    <div th:replace="fragments/navbar :: navbar"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Ejecuciones</h1>
+    <div class="app-shell">
 
-    <form id="filterForm" method="get" th:action="@{/executions}">
+        <aside th:replace="~{fragments/navbar :: sidebar(active='executions')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[03] / EJECUCIONES', title='Ejecuciones')}"></header>
+
+                <form id="filterForm" method="get" th:action="@{/executions}">
 
         Estado:
 
@@ -76,13 +91,13 @@
 
         <tr>
             <th>ID</th>
-            <th>Execution ID</th>
+            <th>ID DE EJECUCIÓN</th>
             <th>Aplicación</th>
             <th>Estado</th>
             <th>Duración (ms)</th>
             <th>Total</th>
             <th>OK</th>
-            <th>FAIL</th>
+            <th>FALLOS</th>
         </tr>
 
         <tr th:each="execution : ${executions}">
@@ -93,7 +108,11 @@
 
             <td th:text="${execution.application != null ? execution.application.nombre : 'N/A'}"></td>
 
-            <td th:text="${execution.status}"></td>
+            <td>
+                <span class="status-badge"
+                      th:classappend="${execution.status != null ? ' status-badge--' + #strings.toLowerCase(execution.status.name()) : ' status-badge--unknown'}"
+                      th:text="${execution.status}"></span>
+            </td>
 
             <td th:text="${execution.durationMs}"></td>
 
@@ -139,6 +158,12 @@
            )}">
             Siguiente →
         </a>
+
+    </div>
+
+            </main>
+
+        </div>
 
     </div>
 

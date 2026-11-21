@@ -1,88 +1,108 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Aplicaciones</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Aplicaciones')}"></head>
 
 <body>
 
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Aplicaciones Monitoreadas</h1>
+    <div class="app-shell">
 
-    <a href="/applications/new">
-        Nueva aplicación
-    </a>
+        <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
 
-    |
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
 
-    <a href="/applications/import">
-        Importar JSON
-    </a>
+        <div class="app-main">
 
-    <hr>
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
 
-    <form id="filterForm" method="get" th:action="@{/applications}">
+            <main id="main-content" class="app-content" tabindex="-1">
 
-        Nombre:
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title='Aplicaciones Monitoreadas')}"></header>
 
-        <input type="text" name="search" th:value="${search}">
+                <div class="page-actions" role="group" aria-label="Acciones de aplicaciones">
+                    <a class="button button--primary" href="/applications/new">
+                        Nueva aplicación
+                    </a>
 
-        Estado:
+                    <a class="button button--secondary" href="/applications/import">
+                        Importar JSON
+                    </a>
+                </div>
 
-        <select name="activo" onchange="this.form.page.value=0; this.form.submit()">
+                <form id="filterForm" class="filter-form" method="get" th:action="@{/applications}" aria-label="Filtros de aplicaciones">
 
-            <option value="" th:selected="${activo == null}">
-                Todos
-            </option>
+                    <div class="filter-form__fields">
 
-            <option value="true" th:selected="${activo == true}">
-                Activos
-            </option>
+                        <label class="filter-field">
+                            <span class="filter-label">Nombre</span>
+                            <input type="text" name="search" th:value="${search}">
+                        </label>
 
-            <option value="false" th:selected="${activo == false}">
-                Inactivos
-            </option>
+                        <label class="filter-field">
+                            <span class="filter-label">Estado</span>
+                            <select name="activo" onchange="this.form.page.value=0; this.form.submit()">
 
-        </select>
+                                <option value="" th:selected="${activo == null}">
+                                    Todos
+                                </option>
 
-        Mostrar:
+                                <option value="true" th:selected="${activo == true}">
+                                    Activos
+                                </option>
 
-        <select name="size" onchange="this.form.page.value=0; this.form.submit()">
+                                <option value="false" th:selected="${activo == false}">
+                                    Inactivos
+                                </option>
 
-            <option value="10" th:selected="${pageSize == 10}">
-                10
-            </option>
+                            </select>
+                        </label>
 
-            <option value="20" th:selected="${pageSize == 20}">
-                20
-            </option>
+                        <label class="filter-field">
+                            <span class="filter-label">Mostrar</span>
+                            <select name="size" onchange="this.form.page.value=0; this.form.submit()">
 
-            <option value="50" th:selected="${pageSize == 50}">
-                50
-            </option>
+                                <option value="10" th:selected="${pageSize == 10}">
+                                    10
+                                </option>
 
-            <option value="100" th:selected="${pageSize == 100}">
-                100
-            </option>
+                                <option value="20" th:selected="${pageSize == 20}">
+                                    20
+                                </option>
 
-        </select>
+                                <option value="50" th:selected="${pageSize == 50}">
+                                    50
+                                </option>
 
-        <input type="hidden" name="page" th:value="${currentPage}">
+                                <option value="100" th:selected="${pageSize == 100}">
+                                    100
+                                </option>
 
-        <button type="submit">
-            Filtrar
-        </button>
+                            </select>
+                        </label>
 
-        <button type="button" onclick="window.location='/applications'">
-            Limpiar filtros
-        </button>
+                        <input type="hidden" name="page" th:value="${currentPage}">
 
-    </form>
+                    </div>
 
-    <br>
+                    <div class="filter-actions">
+                        <button type="submit" class="button button--primary">
+                            Filtrar
+                        </button>
+
+                        <button type="button" class="button button--secondary" onclick="window.location='/applications'">
+                            Limpiar filtros
+                        </button>
+                    </div>
+
+                </form>
 
     <table border="1">
 
@@ -166,6 +186,12 @@
            )}">
             Siguiente →
         </a>
+
+    </div>
+
+            </main>
+
+        </div>
 
     </div>
 

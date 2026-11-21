@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Dashboard')}"></head>
 
 <body>
 
-    <div th:replace="fragments/navbar :: navbar"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Dashboard de Monitoreo</h1>
+    <div class="app-shell">
 
-    <hr>
+        <aside th:replace="~{fragments/navbar :: sidebar(active='dashboard')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[00] / DASHBOARD', title='Dashboard de Monitoreo')}"></header>
+
+                <hr>
 
     <h2>Estado General</h2>
 
@@ -37,7 +52,7 @@
     </p>
 
     <p>
-        Health Global:
+        Salud global:
         <strong th:text="${dashboardHealth.averageHealthScore}"></strong>
         / 100
     </p>
@@ -65,7 +80,7 @@
 
     <h2>Confiabilidad</h2>
 
-    <h3>Top 5 Mejor Score</h3>
+    <h3>Top 5 Mejor Puntaje</h3>
 
     <ol>
         <li th:each="app : ${dashboardHealth.top5BestScore}">
@@ -75,7 +90,7 @@
         </li>
     </ol>
 
-    <h3>Top 5 Peor Score</h3>
+    <h3>Top 5 Peor Puntaje</h3>
 
     <ol>
         <li th:each="app : ${dashboardHealth.top5WorstScore}">
@@ -125,12 +140,13 @@
 
         <p>
             Estado:
-            <strong th:text="${app.currentStatus}">
-            </strong>
+            <span class="status-badge"
+                  th:classappend="${app.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(app.currentStatus) : ' status-badge--unknown'}"
+                  th:text="${app.currentStatus}"></span>
         </p>
 
         <p>
-            Score:
+            Puntaje:
             <strong th:text="${app.healthScore}">
             </strong>
         </p>
@@ -160,6 +176,12 @@
             </strong>
             ms
         </p>
+
+    </div>
+
+            </main>
+
+        </div>
 
     </div>
 

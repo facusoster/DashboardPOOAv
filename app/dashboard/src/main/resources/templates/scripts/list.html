@@ -1,25 +1,44 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Scripts</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Scripts')}"></head>
 
 <body>
 
-   <div th:replace="fragments/navbar :: navbar"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <hr>
+    <div class="app-shell">
 
-    <h1>Scripts PowerShell</h1>
+        <aside th:replace="~{fragments/navbar :: sidebar(active='scripts')}"></aside>
 
-    <p>Pendiente de implementación.</p>
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[02] / SCRIPTS', title='Scripts PowerShell')}"></header>
+
+                <p>Pendiente de implementación.</p>
 
     <p>
         Desde esta pantalla se administrarán los scripts
         PowerShell almacenados en la base de datos.
     </p>
+
+            </main>
+
+        </div>
+
+    </div>
 
 </body>
 

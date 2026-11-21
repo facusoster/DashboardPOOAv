@@ -1,10 +1,68 @@
-<div th:fragment="navbar">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
 
-    <a href="/">Dashboard</a> |
-    <a href="/applications">Aplicaciones</a> |
-    <a href="/scripts">Scripts</a> |
-    <a href="/executions">Ejecuciones</a>
+<body>
 
-    <hr>
+<aside th:fragment="sidebar(active)" id="app-sidebar" class="app-sidebar" aria-label="Navegación principal">
 
-</div>
+    <header class="app-sidebar__brand">
+        <a th:href="@{/}" class="app-sidebar__brand-link" aria-label="DASHBOARD DE MONITOREO — Ir al inicio">
+            <span class="app-sidebar__logo" aria-hidden="true">&gt;_</span>
+            <span class="app-sidebar__brand-text">
+                <span class="app-sidebar__brand-name">DASHBOARD DE MONITOREO</span>
+                <span class="app-sidebar__brand-subtitle">SYSTEM INTERFACE</span>
+            </span>
+        </a>
+    </header>
+
+    <nav class="app-sidebar__nav" aria-label="Secciones de la aplicación">
+        <span class="app-sidebar__nav-label">SECCIONES</span>
+
+        <ul class="app-sidebar__links">
+            <li>
+                <a th:href="@{/}"
+                   class="app-sidebar__link"
+                   th:classappend="${active == 'dashboard' ? ' is-active' : ''}"
+                   th:attr="aria-current=${active == 'dashboard' ? 'page' : null}">
+                    <span class="app-sidebar__link-index" aria-hidden="true">[00]</span>
+                    <span class="app-sidebar__link-label">DASHBOARD</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/applications}"
+                   class="app-sidebar__link"
+                   th:classappend="${active == 'applications' ? ' is-active' : ''}"
+                   th:attr="aria-current=${active == 'applications' ? 'page' : null}">
+                    <span class="app-sidebar__link-index" aria-hidden="true">[01]</span>
+                    <span class="app-sidebar__link-label">APLICACIONES</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/scripts}"
+                   class="app-sidebar__link"
+                   th:classappend="${active == 'scripts' ? ' is-active' : ''}"
+                   th:attr="aria-current=${active == 'scripts' ? 'page' : null}">
+                    <span class="app-sidebar__link-index" aria-hidden="true">[02]</span>
+                    <span class="app-sidebar__link-label">SCRIPTS</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/executions}"
+                   class="app-sidebar__link"
+                   th:classappend="${active == 'executions' ? ' is-active' : ''}"
+                   th:attr="aria-current=${active == 'executions' ? 'page' : null}">
+                    <span class="app-sidebar__link-index" aria-hidden="true">[03]</span>
+                    <span class="app-sidebar__link-label">EJECUCIONES</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+</aside>
+
+</body>
+
+</html>

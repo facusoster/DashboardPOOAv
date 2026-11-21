@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Importar Aplicaciones</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Importar Aplicaciones')}"></head>
 
 <body>
 
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Importar IIS.json</h1>
+    <div class="app-shell">
 
-    <form method="post"
+        <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <header class="app-topbar" aria-label="Navegación de la aplicación">
+                <button type="button" class="app-topbar__toggle" id="nav-toggle" aria-expanded="false" aria-controls="app-sidebar" aria-label="Abrir navegación">
+                    <span class="app-topbar__toggle-icon" aria-hidden="true">≡</span>
+                    <span class="app-topbar__toggle-text">MENÚ</span>
+                </button>
+                <span class="app-topbar__title">DASHBOARD DE MONITOREO</span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES / IMPORTAR', title='Importar IIS.json')}"></header>
+
+                <form method="post"
           enctype="multipart/form-data"
           th:action="@{/applications/import}">
 
@@ -36,6 +51,12 @@
         </a>
 
     </form>
+
+            </main>
+
+        </div>
+
+    </div>
 
 </body>
 
