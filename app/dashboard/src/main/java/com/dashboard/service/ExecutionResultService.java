@@ -2,7 +2,8 @@ package com.dashboard.service;
 
 import com.dashboard.model.ExecutionResult;
 import com.dashboard.repository.ExecutionResultRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -26,6 +27,26 @@ public class ExecutionResultService {
 
         return repository.findByApplicationIdOrderByIdDesc(
                 applicationId);
+    }
+
+    public Page<ExecutionResult> findByApplicationId(
+            Long applicationId,
+            String status,
+            Pageable pageable) {
+
+        if (status == null || status.isBlank()) {
+
+            return repository
+                    .findByApplicationIdOrderByIdDesc(
+                            applicationId,
+                            pageable);
+        }
+
+        return repository
+                .findByApplicationIdAndStatusOrderByIdDesc(
+                        applicationId,
+                        status,
+                        pageable);
     }
 
     public List<Integer> getResponseTimes(

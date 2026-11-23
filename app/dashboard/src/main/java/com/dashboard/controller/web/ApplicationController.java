@@ -95,6 +95,9 @@ public class ApplicationController {
     @GetMapping("/{id}")
     public String detail(
             @PathVariable Long id,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             Model model) {
 
         Application application
@@ -103,6 +106,16 @@ public class ApplicationController {
         ApplicationHealthDTO health
                 = applicationHealthService
                         .buildHealth(id);
+
+        Pageable pageable
+                = PageRequest.of(page, size);
+
+        Page<?> executionResults
+                = executionResultService
+                        .findByApplicationId(
+                                application.getId(),
+                                status,
+                                pageable);
 
         model.addAttribute(
                 "monitoredApplication",
@@ -114,9 +127,23 @@ public class ApplicationController {
 
         model.addAttribute(
                 "executionResults",
-                executionResultService
-                        .findByApplicationId(
-                                application.getId()));
+                executionResults);
+
+        model.addAttribute(
+                "currentPage",
+                page);
+
+        model.addAttribute(
+                "totalPages",
+                executionResults.getTotalPages());
+
+        model.addAttribute(
+                "pageSize",
+                size);
+
+        model.addAttribute(
+                "status",
+                status);
 
         return "applications/detail";
     }

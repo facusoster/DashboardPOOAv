@@ -70,6 +70,8 @@
     --page-max: 1440px;
     --page-gutter: clamp(1rem, 2.5vw, 2rem);
     --content-gap: clamp(1rem, 2vw, 1.5rem);
+    --app-navbar-height: 3.5rem;
+    --sidebar-collapsed-width: 4.5rem;
 
     /* Bordes y radios -------------------------------------------------- */
     --border-width: 1px;

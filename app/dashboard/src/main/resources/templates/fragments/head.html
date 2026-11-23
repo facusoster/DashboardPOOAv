@@ -7,6 +7,18 @@
     <meta name="color-scheme" content="dark">
     <title th:text="${title}">DASHBOARD DE MONITOREO</title>
 
+    <script>
+        (function () {
+            try {
+                if (window.localStorage.getItem("dashboard.sidebarCollapsed") === "true") {
+                    document.documentElement.classList.add("sidebar-collapsed");
+                }
+            } catch (error) {
+                // Sin preferencia persistida.
+            }
+        })();
+    </script>
+
     <link rel="stylesheet" th:href="@{/css/tokens.css}">
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/components.css}">
