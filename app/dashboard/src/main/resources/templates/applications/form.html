@@ -1,18 +1,27 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Aplicación</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Aplicación')}"></head>
 
 <body>
 
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1 th:text="${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'}"></h1>
+    <header th:replace="~{fragments/navbar :: topbar}"></header>
 
-    <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
+    <div class="app-shell">
+
+        <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
+
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+
+        <div class="app-main">
+
+            <main id="main-content" class="app-content" tabindex="-1">
+
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title=${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'})}"></header>
+
+                <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
 
         <!-- ID: se envía únicamente al editar -->
         <input type="hidden" th:field="*{id}">
@@ -38,7 +47,7 @@
 
         <br><br>
 
-        Criticality:
+        Criticidad:
 
         <select th:field="*{criticality}" required>
             <option value="Low">Low</option>
@@ -58,11 +67,19 @@
 
         <br><br>
 
-        <button type="submit">Guardar</button>
+        <div class="form-actions">
+            <button type="submit" class="button button--primary">Guardar</button>
 
-        <a th:href="@{/applications}">Cancelar</a>
+            <a class="button button--secondary" th:href="@{/applications}">Volver a aplicaciones</a>
+        </div>
 
     </form>
+
+            </main>
+
+        </div>
+
+    </div>
 
 </body>
 

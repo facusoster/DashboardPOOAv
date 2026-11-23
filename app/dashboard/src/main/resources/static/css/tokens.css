@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Dashboard de Monitoreo — Design tokens
+   Identidad visual: Retro Computing / MS-DOS TUI — Corporate Operations
+   ========================================================================== */
+
+:root {
+    /* Paleta base ------------------------------------------------------- */
+    --color-bg: #080C08;
+    --color-surface: #101810;
+    --color-panel: #18301D;
+    --color-primary: #33FF66;
+    --color-secondary: #8BA68D;
+    --color-border: #29402D;
+    --color-warning: #FFD166;
+    --color-degraded: #FF9F43;
+    --color-critical: #FF5555;
+    --color-info: #65D9E8;
+
+    /* Texto y superficies derivadas ------------------------------------ */
+    --color-text: #C9D8CB;
+    --color-text-strong: #E6F2E8;
+    --color-text-muted: var(--color-secondary);
+    --color-border-strong: #3B5C42;
+    --color-row-alt: rgba(139, 166, 141, 0.045);
+    --color-primary-soft: rgba(51, 255, 102, 0.10);
+    --color-warning-soft: rgba(255, 209, 102, 0.10);
+    --color-degraded-soft: rgba(255, 159, 67, 0.10);
+    --color-critical-soft: rgba(255, 85, 85, 0.10);
+    --color-info-soft: rgba(101, 217, 232, 0.10);
+    --color-secondary-soft: rgba(139, 166, 141, 0.10);
+
+    /* Estados semánticos ----------------------------------------------- */
+    --status-ok: var(--color-primary);
+    --status-degraded: var(--color-degraded);
+    --status-warning: var(--color-warning);
+    --status-critical: var(--color-critical);
+    --status-error: var(--color-critical);
+    --status-unknown: var(--color-secondary);
+    --status-info: var(--color-info);
+
+    /* Tipografía ------------------------------------------------------- */
+    --font-mono: "IBM Plex Mono", "Share Tech Mono", "Cascadia Mono",
+        "Consolas", "Liberation Mono", monospace;
+    --font-display: var(--font-mono);
+
+    --font-size-xs: 0.6875rem;
+    --font-size-sm: 0.75rem;
+    --font-size-base: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 2rem;
+
+    --line-height-tight: 1.2;
+    --line-height-base: 1.55;
+    --letter-spacing-label: 0.08em;
+    --letter-spacing-wide: 0.12em;
+
+    /* Espaciado -------------------------------------------------------- */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+
+    /* Layout ----------------------------------------------------------- */
+    --page-max: 1440px;
+    --page-gutter: clamp(1rem, 2.5vw, 2rem);
+    --content-gap: clamp(1rem, 2vw, 1.5rem);
+    --app-navbar-height: 3.5rem;
+    --sidebar-collapsed-width: 4.5rem;
+
+    /* Bordes y radios -------------------------------------------------- */
+    --border-width: 1px;
+    --border: var(--border-width) solid var(--color-border);
+    --border-strong: var(--border-width) solid var(--color-border-strong);
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-md: 3px;
+
+    /* Foco y movimiento ------------------------------------------------ */
+    --focus-outline: 2px solid var(--color-primary);
+    --focus-offset: 2px;
+    --transition-fast: 120ms ease;
+    --transition-base: 180ms ease;
+
+    /* Sombras mínimas -------------------------------------------------- */
+    --shadow-none: none;
+    --shadow-panel: 0 0 0 1px var(--color-border);
+
+    /* Capas ------------------------------------------------------------ */
+    --z-nav: 20;
+    --z-sticky: 10;
+    --z-overlay: 100;
+}

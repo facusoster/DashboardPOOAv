@@ -1,165 +1,272 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard</title>
-</head>
+<head th:replace="~{fragments/head :: head(title='Dashboard')}"></head>
 
 <body>
 
-    <div th:replace="fragments/navbar :: navbar"></div>
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-    <h1>Dashboard de Monitoreo</h1>
+    <header th:replace="~{fragments/navbar :: topbar}"></header>
 
-    <hr>
+    <div class="app-shell">
 
-    <h2>Estado General</h2>
+        <aside th:replace="~{fragments/navbar :: sidebar(active='dashboard')}"></aside>
 
-    <p>
-        Aplicaciones monitoreadas:
-        <strong th:text="${dashboardHealth.applicationsCount}"></strong>
-    </p>
+        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
 
-    <p>
-        Aplicaciones activas:
-        <strong th:text="${dashboardHealth.activeApplications}"></strong>
-    </p>
+        <div class="app-main">
 
-    <p>
-        Aplicaciones inactivas:
-        <strong th:text="${dashboardHealth.inactiveApplications}"></strong>
-    </p>
+            <main id="main-content" class="app-content" tabindex="-1">
 
-    <p>
-        Aplicaciones sin monitoreo:
-        <strong th:text="${dashboardHealth.unknownApplications}"></strong>
-    </p>
+                <header th:replace="~{fragments/page-header :: pageHeader(section='[00] / DASHBOARD', title='Dashboard de Monitoreo')}"></header>
 
-    <p>
-        Health Global:
-        <strong th:text="${dashboardHealth.averageHealthScore}"></strong>
-        / 100
-    </p>
+                <hr>
 
-    <hr>
+    <section class="dashboard-summary" aria-labelledby="general-status-title">
+        <h2 id="general-status-title">Estado General</h2>
+        <div class="summary-grid">
+            <article class="summary-card summary-card--info">
+                <span class="summary-card__label">Aplicaciones monitoreadas</span>
+                <strong class="summary-card__value" th:text="${dashboardHealth.applicationsCount}"></strong>
+            </article>
+            <article class="summary-card summary-card--ok">
+                <span class="summary-card__label">Aplicaciones activas</span>
+                <strong class="summary-card__value" th:text="${dashboardHealth.activeApplications}"></strong>
+            </article>
+            <article class="summary-card summary-card--critical">
+                <span class="summary-card__label">Aplicaciones inactivas</span>
+                <strong class="summary-card__value" th:text="${dashboardHealth.inactiveApplications}"></strong>
+            </article>
+            <article class="summary-card summary-card--warning">
+                <span class="summary-card__label">Aplicaciones sin monitoreo</span>
+                <strong class="summary-card__value" th:text="${dashboardHealth.unknownApplications}"></strong>
+            </article>
+            <article class="summary-card summary-card--info">
+                <span class="summary-card__label">Salud global</span>
+                <strong class="summary-card__value">
+                    <span th:text="${dashboardHealth.averageHealthScore}"></span>
+                    <small>/ 100</small>
+                </strong>
+            </article>
+        </div>
+    </section>
 
-    <h2>Estado de Aplicaciones</h2>
-
-    <p>
-        Aplicaciones Saludables:
-        <strong th:text="${dashboardHealth.healthyCount}"></strong>
-    </p>
-
-    <p>
-        Aplicaciones Degradadas:
-        <strong th:text="${dashboardHealth.degradedCount}"></strong>
-    </p>
-
-    <p>
-        Aplicaciones Críticas:
-        <strong th:text="${dashboardHealth.criticalCount}"></strong>
-    </p>
-
-    <hr>
+    <section class="application-status-summary" aria-labelledby="application-status-title">
+        <h2 id="application-status-title">Estado de Aplicaciones</h2>
+        <div class="status-summary-grid">
+            <article class="status-summary-card status-summary-card--ok">
+                <span class="status-summary-card__label">Aplicaciones saludables</span>
+                <strong class="status-summary-card__value" th:text="${dashboardHealth.healthyCount}"></strong>
+            </article>
+            <article class="status-summary-card status-summary-card--degraded">
+                <span class="status-summary-card__label">Aplicaciones degradadas</span>
+                <strong class="status-summary-card__value" th:text="${dashboardHealth.degradedCount}"></strong>
+            </article>
+            <article class="status-summary-card status-summary-card--critical">
+                <span class="status-summary-card__label">Aplicaciones críticas</span>
+                <strong class="status-summary-card__value" th:text="${dashboardHealth.criticalCount}"></strong>
+            </article>
+        </div>
+    </section>
 
     <h2>Confiabilidad</h2>
 
-    <h3>Top 5 Mejor Score</h3>
+    <div class="ranking-grid">
+        <section class="panel panel--compact" aria-labelledby="ranking-best-title">
+            <header class="panel__header">
+                <h3 id="ranking-best-title" class="panel__title">Top 5 Mejor Puntaje</h3>
+            </header>
+            <div class="panel__body">
+                <ol class="bar-list" data-score-ranking="best">
+                    <li class="bar-list__item"
+                        th:each="app : ${dashboardHealth.top5BestScore}"
+                        th:attr="data-bar-value=${app.healthScore}">
+                        <span class="bar-list__label" th:text="${app.applicationName}"></span>
+                        <span class="ascii-bar"
+                              data-ascii-bar
+                              aria-hidden="true">░░░░░░░░░░░░░░░░░░░░</span>
+                        <span class="bar-list__value" th:text="${app.healthScore}"></span>
+                    </li>
+                </ol>
+            </div>
+        </section>
 
-    <ol>
-        <li th:each="app : ${dashboardHealth.top5BestScore}">
-            <strong th:text="${app.applicationName}"></strong>
-            -
-            <span th:text="${app.healthScore}"></span>
-        </li>
-    </ol>
-
-    <h3>Top 5 Peor Score</h3>
-
-    <ol>
-        <li th:each="app : ${dashboardHealth.top5WorstScore}">
-            <strong th:text="${app.applicationName}"></strong>
-            -
-            <span th:text="${app.healthScore}"></span>
-        </li>
-    </ol>
-
-    <hr>
-
-    <h2>Rendimiento</h2>
-
-    <h3>Top 5 Mejor Rendimiento</h3>
-
-    <ol>
-        <li th:each="app : ${dashboardHealth.top5BestPerformance}">
-            <strong th:text="${app.applicationName}"></strong>
-            -
-            <span th:text="${app.lastResponseTime}"></span>
-            ms
-        </li>
-    </ol>
-
-    <h3>Top 5 Peor Rendimiento</h3>
-
-    <ol>
-        <li th:each="app : ${dashboardHealth.top5WorstPerformance}">
-            <strong th:text="${app.applicationName}"></strong>
-            -
-            <span th:text="${app.lastResponseTime}"></span>
-            ms
-        </li>
-    </ol>
+        <section class="panel panel--compact" aria-labelledby="ranking-worst-title">
+            <header class="panel__header">
+                <h3 id="ranking-worst-title" class="panel__title">Top 5 Peor Puntaje</h3>
+            </header>
+            <div class="panel__body">
+                <ol class="bar-list" data-score-ranking="worst">
+                    <li class="bar-list__item"
+                        th:each="app : ${dashboardHealth.top5WorstScore}"
+                        th:attr="data-bar-value=${app.healthScore}">
+                        <span class="bar-list__label" th:text="${app.applicationName}"></span>
+                        <span class="ascii-bar"
+                              data-ascii-bar
+                              aria-hidden="true">░░░░░░░░░░░░░░░░░░░░</span>
+                        <span class="bar-list__value" th:text="${app.healthScore}"></span>
+                    </li>
+                </ol>
+            </div>
+        </section>
+    </div>
 
     <hr>
 
-    <h2>Aplicaciones</h2>
+    <section class="performance-section" aria-labelledby="performance-title">
+        <h2 id="performance-title">Rendimiento</h2>
+        <div class="ranking-grid">
+            <section class="panel panel--compact" aria-labelledby="performance-best-title">
+                <header class="panel__header">
+                    <h3 id="performance-best-title" class="panel__title">Top 5 Mejor Rendimiento</h3>
+                </header>
+                <div class="panel__body">
+                    <ol class="bar-list" data-performance-ranking="best">
+                        <li class="bar-list__item"
+                            th:each="app : ${dashboardHealth.top5BestPerformance}"
+                            th:attr="data-bar-value=${app.lastResponseTime}">
+                            <span class="bar-list__label" th:text="${app.applicationName}"></span>
+                            <span class="ascii-bar"
+                                  data-ascii-bar
+                                  aria-hidden="true">░░░░░░░░░░░░░░░░░░░░</span>
+                            <span class="bar-list__value" th:text="${app.lastResponseTime + ' ms'}"></span>
+                        </li>
+                    </ol>
+                </div>
+            </section>
 
-    <div th:each="app : ${dashboardHealth.applications}">
+            <section class="panel panel--compact" aria-labelledby="performance-worst-title">
+                <header class="panel__header">
+                    <h3 id="performance-worst-title" class="panel__title">Top 5 Peor Rendimiento</h3>
+                </header>
+                <div class="panel__body">
+                    <ol class="bar-list" data-performance-ranking="worst">
+                        <li class="bar-list__item"
+                            th:each="app : ${dashboardHealth.top5WorstPerformance}"
+                            th:attr="data-bar-value=${app.lastResponseTime}">
+                            <span class="bar-list__label" th:text="${app.applicationName}"></span>
+                            <span class="ascii-bar"
+                                  data-ascii-bar
+                                  aria-hidden="true">░░░░░░░░░░░░░░░░░░░░</span>
+                            <span class="bar-list__value" th:text="${app.lastResponseTime + ' ms'}"></span>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+        </div>
+    </section>
 
-        <hr>
+    <hr>
 
-        <h3 th:text="${app.applicationName}">
-            Nombre
-        </h3>
+    <section class="dashboard-applications" aria-labelledby="applications-title">
+        <header class="card-controls">
+            <h2 id="applications-title">Aplicaciones</h2>
+            <div class="card-controls__actions">
+                <button type="button" class="button button--secondary" id="hide-all-cards">
+                    Ocultar todas
+                </button>
+                <button type="button" class="button button--secondary" id="show-all-cards">
+                    Mostrar todas
+                </button>
+            </div>
+        </header>
 
-        <p>
-            Estado:
-            <strong th:text="${app.currentStatus}">
-            </strong>
-        </p>
+        <div class="card-grid" id="application-card-grid">
+            <article class="app-card"
+                     th:each="app : ${dashboardHealth.applications}"
+                     th:id="${'application-card-' + app.applicationId}"
+                     th:attr="data-application-id=${app.applicationId}">
 
-        <p>
-            Score:
-            <strong th:text="${app.healthScore}">
-            </strong>
-        </p>
+                <header class="app-card__header">
+                    <div>
+                        <h3 class="app-card__title" th:text="${app.applicationName}">Nombre</h3>
+                        <span class="status-badge"
+                              th:classappend="${app.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(app.currentStatus) : ' status-badge--unknown'}"
+                              th:text="${app.currentStatus}"></span>
+                    </div>
 
-        <p>
-            Última respuesta:
-            <strong th:text="${app.lastResponseTime}">
-            </strong>
-            ms
-        </p>
+                </header>
 
-        <p>
-            Criticidad:
-            <strong th:text="${app.criticality}">
-            </strong>
-        </p>
+                <div class="app-card__body">
+                    <div class="app-card__metrics">
+                        <div class="app-card__metric">
+                            <span class="app-card__metric-label">Puntaje</span>
+                            <strong class="app-card__metric-value" th:text="${app.healthScore}"></strong>
+                        </div>
+                        <div class="app-card__metric">
+                            <span class="app-card__metric-label">Última respuesta</span>
+                            <strong class="app-card__metric-value"
+                                    th:text="${app.lastResponseTime != null ? app.lastResponseTime + ' ms' : 'Sin datos'}"></strong>
+                        </div>
+                    </div>
 
-        <p>
-            Ejecuciones:
-            <strong th:text="${app.totalExecutions}">
-            </strong>
-        </p>
+                    <div class="app-card__details"
+                         th:id="${'application-details-' + app.applicationId}">
+                        <p>
+                            Criticidad:
+                            <strong th:text="${app.criticality}"></strong>
+                        </p>
+                        <p>
+                            Ejecuciones:
+                            <strong th:text="${app.totalExecutions}"></strong>
+                        </p>
+                        <p>
+                            Umbral dinámico:
+                            <strong th:text="${app.dynamicThreshold != null ? #numbers.formatDecimal(app.dynamicThreshold,1,2) : ''}"></strong>
+                            <span th:if="${app.dynamicThreshold != null}"> ms</span>
+                        </p>
+                    </div>
+                </div>
 
-        <p>
-            Umbral dinámico:
-            <strong th:text="${#numbers.formatDecimal(app.dynamicThreshold,1,2)}">
-            </strong>
-            ms
-        </p>
+                <footer class="app-card__actions">
+                    <button type="button"
+                            class="button button--secondary button--small card-detail"
+                            th:attr="data-detail-url=@{/applications/{id}(id=${app.applicationId})}, aria-label=${'Ver detalle de ' + app.applicationName}">
+                        Ver detalle
+                    </button>
+                    <button type="button"
+                            class="button button--ghost button--small card-hide"
+                            th:attr="aria-label=${'Ocultar ' + app.applicationName}">
+                        Ocultar
+                    </button>
+                </footer>
+            </article>
+        </div>
+
+        <div class="hidden-cards" id="hidden-cards" hidden>
+            <span class="text-muted">Tarjetas ocultas</span>
+            <div id="hidden-card-actions"></div>
+        </div>
+    </section>
+
+    <div class="detail-modal" id="detail-modal" hidden>
+        <div class="detail-modal__backdrop" data-detail-close></div>
+        <section class="detail-modal__dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="detail-modal-title">
+            <header class="detail-modal__header">
+                <div>
+                    <span class="detail-modal__eyebrow">DETALLE DE APLICACIÓN</span>
+                    <h2 id="detail-modal-title" class="detail-modal__title">Aplicación</h2>
+                </div>
+                <button type="button"
+                        class="button button--ghost button--small"
+                        id="detail-modal-close"
+                        aria-label="Cerrar detalle">
+                    Cerrar
+                </button>
+            </header>
+            <div class="detail-modal__body" id="detail-modal-body" aria-live="polite">
+                Cargando detalle…
+            </div>
+        </section>
+    </div>
+
+            </main>
+
+        </div>
 
     </div>
 

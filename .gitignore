@@ -20,4 +20,6 @@ logs/
 .DS_Store
 Thumbs.db
 
-HELP.md
+
+# Configuracion local con credenciales
+/app/dashboard/src/main/resources/application-dev.properties
