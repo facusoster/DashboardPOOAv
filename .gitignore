@@ -20,4 +20,4 @@ logs/
 .DS_Store
 Thumbs.db
 
-HELP.md
+HELP.md/app/dashboard/src/main/resources/application-dev.properties
