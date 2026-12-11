@@ -1,10 +1,12 @@
 package com.dashboard.controller.web;
 
 import com.dashboard.dto.ApplicationHealthDTO;
+import com.dashboard.dto.HealthCheckResultDTO;
 import com.dashboard.model.Application;
 import com.dashboard.service.ApplicationHealthService;
 import com.dashboard.service.ApplicationService;
 import com.dashboard.service.ExecutionResultService;
+import com.dashboard.service.ManualMonitoringService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,6 +27,8 @@ public class ApplicationController {
     private final ExecutionResultService executionResultService;
 
     private final ApplicationHealthService applicationHealthService;
+
+    private final ManualMonitoringService manualMonitoringService;
 
     @GetMapping
     public String list(
@@ -96,6 +100,9 @@ public class ApplicationController {
     public String detail(
             @PathVariable Long id,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String lastStatus,
+            @RequestParam(required = false) Integer lastHttpStatus,
+            @RequestParam(required = false) Integer lastResponseTime,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             Model model) {
@@ -145,7 +152,37 @@ public class ApplicationController {
                 "status",
                 status);
 
+        model.addAttribute(
+                "lastStatus",
+                lastStatus);
+
+        model.addAttribute(
+                "lastHttpStatus",
+                lastHttpStatus);
+
+        model.addAttribute(
+                "lastResponseTime",
+                lastResponseTime);
+
         return "applications/detail";
+    }
+
+    @PostMapping("/{id}/monitor")
+    public String monitor(
+            @PathVariable Long id,
+            Model model) {
+
+        HealthCheckResultDTO result
+                = manualMonitoringService.execute(id);
+
+        model.addAttribute(
+                "monitoringResult",
+                result);
+
+        return "redirect:/applications/" + id
+                + "?lastStatus=" + result.getStatus()
+                + "&lastHttpStatus=" + result.getHttpStatus()
+                + "&lastResponseTime=" + result.getResponseTimeMs();
     }
 
     @PostMapping("/deactivate/{id}")
