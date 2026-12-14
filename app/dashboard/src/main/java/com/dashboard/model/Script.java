@@ -1,9 +1,18 @@
 package com.dashboard.model;
 
 import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "scripts")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Script {
 
     @Id
@@ -19,7 +28,7 @@ public class Script {
     @Lob
     private String contenido;
 
-    public Script() {
-    }
-
+    @OneToMany(mappedBy = "script")
+    @Builder.Default
+    private List<Execution> executions = new ArrayList<>();
 }

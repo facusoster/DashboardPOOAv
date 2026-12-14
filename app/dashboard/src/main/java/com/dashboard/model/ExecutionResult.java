@@ -38,10 +38,16 @@ public class ExecutionResult {
     private String error;
 
     @ManyToOne
-    @JoinColumn(name = "execution_id", nullable = false)
+    @JoinColumn(
+            name = "execution_id",
+            nullable = false
+    )
     private Execution execution;
 
     @ManyToOne
-    @JoinColumn(name = "application_id")
+    @JoinColumn(
+            name = "application_id",
+            nullable = false
+    )
     private Application application;
 }

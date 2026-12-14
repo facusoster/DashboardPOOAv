@@ -62,6 +62,6 @@ public class Execution {
             orphanRemoval = true
     )
     @Builder.Default
-    private List<ExecutionResult> results =
-            new ArrayList<>();
+    private List<ExecutionResult> results
+            = new ArrayList<>();
 }

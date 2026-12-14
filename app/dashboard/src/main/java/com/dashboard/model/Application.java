@@ -3,6 +3,9 @@ package com.dashboard.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "applications")
 @Getter
@@ -39,4 +42,11 @@ public class Application {
     @Column(nullable = false)
     private Boolean activo;
 
+    @OneToMany(mappedBy = "application")
+    @Builder.Default
+    private List<Execution> executions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "application")
+    @Builder.Default
+    private List<ExecutionResult> executionResults = new ArrayList<>();
 }

@@ -11,6 +11,7 @@ import com.dashboard.model.ExecutionStatus;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -26,6 +27,7 @@ public class HealthCheckService {
 
     private final HealthCheckProcessor processor;
 
+    @Transactional
     public void process(IisHealthCheckDTO dto) {
 
         Application firstApplication = null;
@@ -37,24 +39,24 @@ public class HealthCheckService {
         if (dto.getResults() != null
                 && !dto.getResults().isEmpty()) {
 
-            String externalId =
-                    dto.getResults()
+            String externalId
+                    = dto.getResults()
                             .get(0)
                             .getId();
 
-            firstApplication =
-                    applicationService
+            firstApplication
+                    = applicationService
                             .findByExternalId(
                                     externalId);
 
             if (firstApplication != null
                     && firstApplication.getUmbralRespuestaMs() != null) {
 
-                threshold =
-                        firstApplication.getUmbralRespuestaMs();
+                threshold
+                        = firstApplication.getUmbralRespuestaMs();
 
-                dynamicThreshold =
-                        executionResultService
+                dynamicThreshold
+                        = executionResultService
                                 .calculateDynamicThreshold(
                                         firstApplication.getId());
 
@@ -66,15 +68,15 @@ public class HealthCheckService {
 
         System.out.println(
                 "Threshold fijo: "
-                        + threshold);
+                + threshold);
 
         System.out.println(
                 "Threshold dinamico: "
-                        + Math.round(
-                                dynamicThreshold));
+                + Math.round(
+                        dynamicThreshold));
 
-        ExecutionStatus finalStatus =
-                processor.calculateFinalStatus(
+        ExecutionStatus finalStatus
+                = processor.calculateFinalStatus(
                         dto,
                         threshold,
                         dynamicThreshold);
@@ -113,13 +115,13 @@ public class HealthCheckService {
 
         for (ResultDTO result : dto.getResults()) {
 
-            Application application =
-                    applicationService
+            Application application
+                    = applicationService
                             .findByExternalId(
                                     result.getId());
 
-            ExecutionResult executionResult =
-                    ExecutionResult.builder()
+            ExecutionResult executionResult
+                    = ExecutionResult.builder()
                             .externalId(
                                     result.getId())
                             .applicationName(
@@ -144,10 +146,10 @@ public class HealthCheckService {
 
         System.out.println(
                 "Execution guardada: "
-                        + dto.getExecutionId());
+                + dto.getExecutionId());
 
         System.out.println(
                 "Estado final calculado: "
-                        + finalStatus);
+                + finalStatus);
     }
 }
