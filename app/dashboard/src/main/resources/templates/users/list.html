@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios</title>
+</head>
+
+<body>
+
+    <h1>Usuarios</h1>
+
+    <p>
+        <a th:href="@{/users/new}">
+            Nuevo Usuario
+        </a>
+    </p>
+
+    <table border="1">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="user : ${users}">
+
+                <td th:text="${user.id}"></td>
+
+                <td th:text="${user.username}"></td>
+
+                <td th:text="${user.role}"></td>
+
+                <td>
+
+                    <a th:href="@{/users/edit/{id}(id=${user.id})}">
+                        Editar
+                    </a>
+
+                    |
+
+                    <form th:action="@{/users/delete/{id}(id=${user.id})}" method="post" style="display:inline;">
+
+                        <button type="submit">
+                            Eliminar
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <p>
+        <a th:href="@{/}">
+            Volver al Dashboard
+        </a>
+    </p>
+
+</body>
+
+</html>

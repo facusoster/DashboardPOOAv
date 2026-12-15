@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Usuario</title>
+</head>
+
+<body>
+
+    <h1>
+        <span th:text="${user.id == null ? 'Nuevo Usuario' : 'Editar Usuario'}">
+            Usuario
+        </span>
+    </h1>
+
+    <form th:action="@{/users/save}" th:object="${user}" method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div>
+            <label for="username">
+                Usuario:
+            </label>
+
+            <input type="text" id="username" th:field="*{username}" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="password">
+                Contraseña:
+            </label>
+
+            <input type="password" id="password" th:field="*{password}" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="role">
+                Rol:
+            </label>
+
+            <select id="role" th:field="*{role}" required>
+
+                <option value="ADMIN">
+                    ADMIN
+                </option>
+
+                <option value="USER">
+                    USER
+                </option>
+
+            </select>
+        </div>
+
+        <br>
+
+        <button type="submit">
+            Guardar
+        </button>
+
+        <a th:href="@{/users}">
+            Cancelar
+        </a>
+
+    </form>
+
+</body>
+
+</html>
