@@ -19,61 +19,79 @@
 
             <main id="main-content" class="app-content" tabindex="-1">
 
-                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title=${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'})}"></header>
+                <header
+                    th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title=${monitoredApplication.id == null ? 'Nueva Aplicación' : 'Editar Aplicación'})}">
+                </header>
 
                 <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
 
-        <!-- ID: se envía únicamente al editar -->
-        <input type="hidden" th:field="*{id}">
-        <input type="hidden" th:field="*{externalId}">
+                    <!-- ID: se envía únicamente al editar -->
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{externalId}">
 
-        Nombre:
-        <input type="text" th:field="*{nombre}" required>
+                    Nombre:
+                    <input type="text" th:field="*{nombre}" required>
 
-        <br><br>
+                    <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
+                    </div>
 
-        URL:
-        <input type="text" th:field="*{url}" required>
+                    <br><br>
 
-        <br><br>
+                    URL:
+                    <input type="text" th:field="*{url}" required>
 
-        Descripción:
-        <input type="text" th:field="*{descripcion}">
+                    <div th:if="${#fields.hasErrors('url')}" th:errors="*{url}">
+                    </div>
 
-        <br><br>
+                    <br><br>
 
-        Tipo:
-        <input type="text" th:field="*{tipo}" required>
+                    Descripción:
+                    <input type="text" th:field="*{descripcion}">
 
-        <br><br>
+                    <br><br>
 
-        Criticidad:
+                    Tipo:
+                    <input type="text" th:field="*{tipo}" required>
 
-        <select th:field="*{criticality}" required>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-        </select>
+                    <div th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">
+                    </div>
 
-        <br><br>
+                    <br><br>
 
-        Umbral:
-        <input type="number" th:field="*{umbralRespuestaMs}">
+                    Criticidad:
 
-        <br><br>
+                    <select th:field="*{criticality}" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('criticality')}" th:errors="*{criticality}">
+                    </div>
 
-        Activo:
-        <input type="checkbox" th:field="*{activo}">
+                    <br><br>
 
-        <br><br>
+                    Umbral:
+                    <input type="number" th:field="*{umbralRespuestaMs}">
 
-        <div class="form-actions">
-            <button type="submit" class="button button--primary">Guardar</button>
+                    <div th:if="${#fields.hasErrors('umbralRespuestaMs')}" th:errors="*{umbralRespuestaMs}">
+                    </div>
 
-            <a class="button button--secondary" th:href="@{/applications}">Volver a aplicaciones</a>
-        </div>
+                    <br><br>
 
-    </form>
+                    Activo:
+                    <input type="checkbox" th:field="*{activo}">
+                    <div th:if="${#fields.hasErrors('activo')}" th:errors="*{activo}">
+                    </div>
+
+                    <br><br>
+
+                    <div class="form-actions">
+                        <button type="submit" class="button button--primary">Guardar</button>
+
+                        <a class="button button--secondary" th:href="@{/applications}">Volver a aplicaciones</a>
+                    </div>
+
+                </form>
 
             </main>
 

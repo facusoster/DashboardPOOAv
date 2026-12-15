@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 @Controller
 @RequestMapping("/users")
@@ -48,7 +50,13 @@ public class UserController {
 
     @PostMapping("/save")
     public String save(
-            @ModelAttribute User user) {
+            @Valid
+            @ModelAttribute("user") User user,
+            BindingResult result) {
+
+        if (result.hasErrors()) {
+            return "users/form";
+        }
 
         service.save(user);
 

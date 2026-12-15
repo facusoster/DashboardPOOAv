@@ -9,6 +9,8 @@ import com.dashboard.service.ExecutionResultService;
 import com.dashboard.service.ManualMonitoringService;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -196,7 +198,13 @@ public class ApplicationController {
 
     @PostMapping("/save")
     public String save(
-            @ModelAttribute Application application) {
+            @Valid
+            @ModelAttribute("monitoredApplication") Application application,
+            BindingResult result) {
+
+        if (result.hasErrors()) {
+            return "applications/form";
+        }
 
         service.save(application);
 
