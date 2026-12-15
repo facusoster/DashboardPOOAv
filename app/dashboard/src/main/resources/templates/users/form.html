@@ -33,7 +33,11 @@
                 Contraseña:
             </label>
 
-            <input type="password" id="password" th:field="*{password}" required>
+            <input type="password" id="password" th:field="*{password}">
+
+            <div th:if="${user.id != null}">
+                Dejar vacío para conservar la contraseña actual.
+            </div>
         </div>
 
         <br>

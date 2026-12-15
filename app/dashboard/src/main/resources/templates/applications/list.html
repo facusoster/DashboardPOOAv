@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{fragments/head :: head(title='Aplicaciones')}"></head>
 
@@ -19,9 +19,13 @@
 
             <main id="main-content" class="app-content" tabindex="-1">
 
-                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title='Aplicaciones Monitoreadas')}"></header>
+                <header
+                    th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES', title='Aplicaciones Monitoreadas')}">
+                </header>
 
-                <div class="page-actions" role="group" aria-label="Acciones de aplicaciones">
+                <div class="page-actions" role="group" aria-label="Acciones de aplicaciones"
+                    sec:authorize="hasRole('ADMIN')">
+
                     <a class="button button--primary" href="/applications/new">
                         Nueva aplicación
                     </a>
@@ -29,9 +33,12 @@
                     <a class="button button--secondary" href="/applications/import">
                         Importar JSON
                     </a>
+
                 </div>
 
-                <form id="filterForm" class="filter-form" method="get" th:action="@{/applications}" aria-label="Filtros de aplicaciones">
+
+                <form id="filterForm" class="filter-form" method="get" th:action="@{/applications}"
+                    aria-label="Filtros de aplicaciones">
 
                     <div class="filter-form__fields">
 
@@ -91,97 +98,98 @@
                             Filtrar
                         </button>
 
-                        <button type="button" class="button button--secondary" onclick="window.location='/applications'">
+                        <button type="button" class="button button--secondary"
+                            onclick="window.location='/applications'">
                             Limpiar filtros
                         </button>
                     </div>
 
                 </form>
 
-    <table border="1">
+                <table border="1">
 
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>URL</th>
-            <th>Tipo</th>
-            <th>Criticidad</th>
-            <th>Acciones</th>
-        </tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>URL</th>
+                        <th>Tipo</th>
+                        <th>Criticidad</th>
+                        <th>Acciones</th>
+                    </tr>
 
-        <tr th:each="app : ${applications}">
+                    <tr th:each="app : ${applications}">
 
-            <td th:text="${app.id}"></td>
-            <td th:text="${app.nombre}"></td>
-            <td th:text="${app.url}"></td>
-            <td th:text="${app.tipo}"></td>
-            <td th:text="${app.criticality}"></td>
+                        <td th:text="${app.id}"></td>
+                        <td th:text="${app.nombre}"></td>
+                        <td th:text="${app.url}"></td>
+                        <td th:text="${app.tipo}"></td>
+                        <td th:text="${app.criticality}"></td>
 
-            <td>
+                        <td>
 
-                <a th:href="@{/applications/{id}(id=${app.id})}">
-                    Ver
-                </a>
+                            <a th:href="@{/applications/{id}(id=${app.id})}">
+                                Ver
+                            </a>
 
-                |
+                            |
 
-                <a th:href="@{/applications/edit/{id}(id=${app.id})}">
-                    Editar
-                </a>
+                            <a th:href="@{/applications/edit/{id}(id=${app.id})}" sec:authorize="hasRole('ADMIN')">
+                                Editar
+                            </a>
 
-                |
+                            |
 
-                <form th:action="@{/applications/deactivate/{id}(id=${app.id})}" method="post" style="display:inline;"
-                    th:if="${app.activo}">
+                            <form th:action="@{/applications/deactivate/{id}(id=${app.id})}" method="post"
+                                style="display:inline;" th:if="${app.activo}" sec:authorize="hasRole('ADMIN')">
 
-                    <button type="submit" onclick="return confirm('¿Desactivar esta aplicación?');">
-                        Desactivar
-                    </button>
+                                <button type="submit" onclick="return confirm('¿Desactivar esta aplicación?');">
+                                    Desactivar
+                                </button>
 
-                </form>
+                            </form>
 
-            </td>
+                        </td>
 
-        </tr>
+                    </tr>
 
-    </table>
+                </table>
 
-    <br>
+                <br>
 
-    <div>
+                <div>
 
-        Página
-        <span th:text="${currentPage + 1}"></span>
-        de
-        <span th:text="${totalPages}"></span>
+                    Página
+                    <span th:text="${currentPage + 1}"></span>
+                    de
+                    <span th:text="${totalPages}"></span>
 
-    </div>
+                </div>
 
-    <br>
+                <br>
 
-    <div>
+                <div>
 
-        <a th:if="${currentPage > 0}" th:href="@{/applications(
+                    <a th:if="${currentPage > 0}" th:href="@{/applications(
                 page=${currentPage - 1},
                 size=${pageSize},
                 search=${search},
                 activo=${activo}
            )}">
-            ← Anterior
-        </a>
+                        ← Anterior
+                    </a>
 
-        &nbsp;
+                    &nbsp;
 
-        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/applications(
+                    <a th:if="${currentPage + 1 < totalPages}" th:href="@{/applications(
                 page=${currentPage + 1},
                 size=${pageSize},
                 search=${search},
                 activo=${activo}
            )}">
-            Siguiente →
-        </a>
+                        Siguiente →
+                    </a>
 
-    </div>
+                </div>
 
             </main>
 

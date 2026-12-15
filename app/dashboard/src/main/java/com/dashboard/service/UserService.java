@@ -28,6 +28,21 @@ public class UserService {
 
     public User save(User user) {
 
+        if (user.getId() != null) {
+
+            User existingUser = repository.findById(user.getId())
+                    .orElseThrow(()
+                            -> new RuntimeException(
+                                    "Usuario no encontrado"));
+
+            if (user.getPassword() == null
+                    || user.getPassword().isBlank()) {
+
+                user.setPassword(
+                        existingUser.getPassword());
+            }
+        }
+
         if (user.getPassword() != null
                 && !user.getPassword().startsWith("$2a$")
                 && !user.getPassword().startsWith("$2b$")
