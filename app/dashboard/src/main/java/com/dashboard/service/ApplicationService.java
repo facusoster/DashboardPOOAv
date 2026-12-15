@@ -104,4 +104,8 @@ public class ApplicationService {
 
         return repository.count();
     }
+
+    public List<Application> findActiveApplications() {
+        return repository.findByActivoTrue();
+    }
 }
