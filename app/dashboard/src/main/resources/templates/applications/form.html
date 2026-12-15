@@ -25,6 +25,8 @@
 
                 <form th:action="@{/applications/save}" th:object="${monitoredApplication}" method="post">
 
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
                     <!-- ID: se envía únicamente al editar -->
                     <input type="hidden" th:field="*{id}">
                     <input type="hidden" th:field="*{externalId}">

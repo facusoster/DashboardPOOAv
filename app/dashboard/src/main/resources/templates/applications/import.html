@@ -19,34 +19,33 @@
 
             <main id="main-content" class="app-content" tabindex="-1">
 
-                <header th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES / IMPORTAR', title='Importar IIS.json')}"></header>
+                <header
+                    th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES / IMPORTAR', title='Importar IIS.json')}">
+                </header>
 
-                <form method="post"
-          enctype="multipart/form-data"
-          th:action="@{/applications/import}">
+                <form method="post" enctype="multipart/form-data" th:action="@{/applications/import}">
 
-        Seleccione un archivo JSON:
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-        <br><br>
+                    Seleccione un archivo JSON:
 
-        <input type="file"
-               name="file"
-               accept=".json"
-               required>
+                    <br><br>
 
-        <br><br>
+                    <input type="file" name="file" accept=".json" required>
 
-        <div class="form-actions">
-            <button type="submit" class="button button--primary">
-                Importar
-            </button>
+                    <br><br>
 
-            <a class="button button--secondary" th:href="@{/applications}">
-                Volver a aplicaciones
-            </a>
-        </div>
+                    <div class="form-actions">
+                        <button type="submit" class="button button--primary">
+                            Importar
+                        </button>
 
-    </form>
+                        <a class="button button--secondary" th:href="@{/applications}">
+                            Volver a aplicaciones
+                        </a>
+                    </div>
+
+                </form>
 
             </main>
 
