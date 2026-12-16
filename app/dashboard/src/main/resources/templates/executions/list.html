@@ -19,141 +19,150 @@
 
             <main id="main-content" class="app-content" tabindex="-1">
 
-                <header th:replace="~{fragments/page-header :: pageHeader(section='[03] / EJECUCIONES', title='Ejecuciones')}"></header>
+                <header
+                    th:replace="~{fragments/page-header :: pageHeader(section='[03] / EJECUCIONES', title='Ejecuciones')}">
+                </header>
 
                 <form id="filterForm" method="get" th:action="@{/executions}">
 
-        Estado:
+                    Estado:
 
-        <select name="status" onchange="this.form.page.value=0; this.form.submit()">
+                    <select name="status" onchange="this.form.page.value=0; this.form.submit()">
 
-            <option value="" th:selected="${status == null}">
-                Todos
-            </option>
+                        <option value="" th:selected="${status == null}">
+                            Todos
+                        </option>
 
-            <option value="OK" th:selected="${status != null && status.name() == 'OK'}">
-                OK
-            </option>
+                        <option value="OK" th:selected="${status != null && status.name() == 'OK'}">
+                            OK
+                        </option>
 
-            <option value="WARNING" th:selected="${status != null && status.name() == 'WARNING'}">
-                WARNING
-            </option>
+                        <option value="WARNING" th:selected="${status != null && status.name() == 'WARNING'}">
+                            WARNING
+                        </option>
 
-            <option value="ERROR" th:selected="${status != null && status.name() == 'ERROR'}">
-                ERROR
-            </option>
+                        <option value="ERROR" th:selected="${status != null && status.name() == 'ERROR'}">
+                            ERROR
+                        </option>
 
-            <option value="DEGRADED" th:selected="${status != null && status.name() == 'DEGRADED'}">
-                DEGRADED
-            </option>
+                        <option value="DEGRADED" th:selected="${status != null && status.name() == 'DEGRADED'}">
+                            DEGRADED
+                        </option>
 
-        </select>
+                    </select>
 
-        Mostrar:
+                    Mostrar:
 
-        <select name="size" onchange="this.form.page.value=0; this.form.submit()">
+                    <select name="size" onchange="this.form.page.value=0; this.form.submit()">
 
-            <option value="10" th:selected="${pageSize == 10}">
-                10
-            </option>
+                        <option value="10" th:selected="${pageSize == 10}">
+                            10
+                        </option>
 
-            <option value="20" th:selected="${pageSize == 20}">
-                20
-            </option>
+                        <option value="20" th:selected="${pageSize == 20}">
+                            20
+                        </option>
 
-            <option value="50" th:selected="${pageSize == 50}">
-                50
-            </option>
+                        <option value="50" th:selected="${pageSize == 50}">
+                            50
+                        </option>
 
-            <option value="100" th:selected="${pageSize == 100}">
-                100
-            </option>
+                        <option value="100" th:selected="${pageSize == 100}">
+                            100
+                        </option>
 
-        </select>
+                    </select>
 
-        <input type="hidden" name="page" th:value="${currentPage}">
+                    <input type="hidden" name="page" th:value="${currentPage}">
 
-        <button type="button" onclick="window.location='/executions'">
-            Limpiar filtros
-        </button>
+                    <button type="button" onclick="window.location='/executions'">
+                        Limpiar filtros
+                    </button>
 
-    </form>
+                </form>
 
-    <br>
+                <br>
 
-    <table border="1">
+                <table border="1">
 
-        <tr>
-            <th>ID</th>
-            <th>ID DE EJECUCIÓN</th>
-            <th>Aplicación</th>
-            <th>Estado</th>
-            <th>Duración (ms)</th>
-            <th>Total</th>
-            <th>OK</th>
-            <th>FALLOS</th>
-        </tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>FECHA/HORA</th>
+                        <th>ID DE EJECUCIÓN</th>
+                        <th>Aplicación</th>
+                        <th>Estado</th>
+                        <th>Duración (ms)</th>
+                        <th>Total</th>
+                        <th>OK</th>
+                        <th>FALLOS</th>
+                    </tr>
 
-        <tr th:each="execution : ${executions}">
+                    <tr th:each="execution : ${executions}">
 
-            <td th:text="${execution.id}"></td>
+                        <td th:text="${execution.id}"></td>
 
-            <td th:text="${execution.executionId}"></td>
+                        <td th:text="${#temporals.format(
+                execution.startTime,
+                'dd/MM/yyyy HH:mm:ss')}">
+                        </td>
 
-            <td th:text="${execution.application != null ? execution.application.nombre : 'N/A'}"></td>
+                        <td th:text="${execution.executionId}"></td>
 
-            <td>
-                <span class="status-badge"
-                      th:classappend="${execution.status != null ? ' status-badge--' + #strings.toLowerCase(execution.status.name()) : ' status-badge--unknown'}"
-                      th:text="${execution.status}"></span>
-            </td>
+                        <td th:text="${execution.application != null ? execution.application.nombre : 'N/A'}">
+                        </td>
 
-            <td th:text="${execution.durationMs}"></td>
+                        <td>
+                            <span class="status-badge"
+                                th:classappend="${execution.status != null ? ' status-badge--' + #strings.toLowerCase(execution.status.name()) : ' status-badge--unknown'}"
+                                th:text="${execution.status}">
+                            </span>
+                        </td>
 
-            <td th:text="${execution.total}"></td>
+                        <td th:text="${execution.durationMs}"></td>
 
-            <td th:text="${execution.okCount}"></td>
+                        <td th:text="${execution.total}"></td>
 
-            <td th:text="${execution.failCount}"></td>
+                        <td th:text="${execution.okCount}"></td>
 
-        </tr>
+                        <td th:text="${execution.failCount}"></td>
 
-    </table>
+                    </tr>
 
-    <br>
+                </table>
+                <br>
 
-    <div>
+                <div>
 
-        Página
-        <span th:text="${currentPage + 1}"></span>
-        de
-        <span th:text="${totalPages}"></span>
+                    Página
+                    <span th:text="${currentPage + 1}"></span>
+                    de
+                    <span th:text="${totalPages}"></span>
 
-    </div>
+                </div>
 
-    <br>
+                <br>
 
-    <div>
+                <div>
 
-        <a th:if="${currentPage > 0}" th:href="@{/executions(
+                    <a th:if="${currentPage > 0}" th:href="@{/executions(
                 page=${currentPage - 1},
                 size=${pageSize},
                 status=${status}
            )}">
-            ← Anterior
-        </a>
+                        ← Anterior
+                    </a>
 
-        &nbsp;
+                    &nbsp;
 
-        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/executions(
+                    <a th:if="${currentPage + 1 < totalPages}" th:href="@{/executions(
                 page=${currentPage + 1},
                 size=${pageSize},
                 status=${status}
            )}">
-            Siguiente →
-        </a>
+                        Siguiente →
+                    </a>
 
-    </div>
+                </div>
 
             </main>
 
