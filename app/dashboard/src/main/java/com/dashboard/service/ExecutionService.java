@@ -25,7 +25,9 @@ public class ExecutionService {
     }
 
     /**
-     * Método actual.
+     * Historial completo.
+     *
+     * Más reciente primero.
      */
     public List<Execution> findAll() {
 
@@ -33,7 +35,9 @@ public class ExecutionService {
     }
 
     /**
-     * Nuevo método para paginación.
+     * Historial paginado.
+     *
+     * Regla de negocio: siempre mostrar primero las ejecuciones más recientes.
      */
     public Page<Execution> findFiltered(
             ExecutionStatus status,
@@ -41,12 +45,13 @@ public class ExecutionService {
 
         if (status != null) {
 
-            return repository.findByStatus(
+            return repository.findByStatusOrderByIdDesc(
                     status,
                     pageable);
         }
 
-        return repository.findAll(pageable);
+        return repository.findAllByOrderByIdDesc(
+                pageable);
     }
 
     public long count() {

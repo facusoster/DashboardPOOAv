@@ -13,7 +13,20 @@ public interface ExecutionRepository
     long countByStatus(
             ExecutionStatus status);
 
-    Page<Execution> findByStatus(
+    /**
+     * Historial paginado por estado.
+     *
+     * Más reciente primero.
+     */
+    Page<Execution> findByStatusOrderByIdDesc(
             ExecutionStatus status,
+            Pageable pageable);
+
+    /**
+     * Historial completo.
+     *
+     * Más reciente primero.
+     */
+    Page<Execution> findAllByOrderByIdDesc(
             Pageable pageable);
 }
