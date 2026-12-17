@@ -66,7 +66,7 @@
                     <div class="detail-record-grid">
 
                         <dl class="detail-record">
-                            <dt>Estado</dt>
+                            <dt>Resultado técnico</dt>
                             <dd>
                                 <span class="status-badge" th:text="${lastStatus}">
                                 </span>
@@ -211,7 +211,7 @@
                         <div class="filter-form__fields">
 
                             <label class="filter-field">
-                                <span class="filter-label">Estado</span>
+                                <span class="filter-label">Resultado técnico</span>
                                 <select name="status" onchange="this.form.page.value=0; this.form.submit()">
                                     <option value="" th:selected="${status == null || status == ''}">
                                         Todos
@@ -260,31 +260,52 @@
                     </form>
 
                     <div class="data-table-wrap">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>ID EXTERNO</th>
-                                    <th>Estado</th>
-                                    <th>HTTP</th>
-                                    <th>Duración (ms)</th>
-                                    <th>Error</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="result : ${executionResults.content}">
-                                    <td th:text="${result.externalId}"></td>
-                                    <td>
-                                        <span class="status-badge"
-                                            th:classappend="${result.status != null ? ' status-badge--' + #strings.toLowerCase(result.status) : ' status-badge--unknown'}"
-                                            th:text="${result.status}"></span>
-                                    </td>
-                                    <td th:text="${result.httpStatus}"></td>
-                                    <td th:text="${result.responseTimeMs}"></td>
-                                    <td th:text="${result.error}"></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>ID EXTERNO</th>
+                <th>Estado de negocio</th>
+                <th>Resultado técnico</th>
+                <th>HTTP</th>
+                <th>Duración (ms)</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="result : ${executionResults.content}">
+
+                <td th:text="${result.externalId}"></td>
+
+                <!-- Estado calculado por la regla de negocio -->
+                <td>
+                    <span class="status-badge"
+                        th:with="businessStatus=${result.execution != null && result.execution.status != null ? result.execution.status.name() : 'UNKNOWN'}"
+                        th:classappend="${' status-badge--' + #strings.toLowerCase(businessStatus)}"
+                        th:text="${businessStatus}">
+                    </span>
+                </td>
+
+                <!-- Resultado técnico del health check -->
+                <td>
+                    <span class="status-badge"
+                        th:classappend="${result.status != null ? ' status-badge--' + #strings.toLowerCase(result.status) : ' status-badge--unknown'}"
+                        th:text="${result.status != null ? result.status : 'UNKNOWN'}">
+                    </span>
+                </td>
+
+                <td th:text="${result.httpStatus}"></td>
+
+                <td th:text="${result.responseTimeMs}"></td>
+
+                <td th:text="${result.error}"></td>
+
+            </tr>
+        </tbody>
+
+    </table>
+</div>
 
                     <div class="pagination">
                         <span class="pagination__status">

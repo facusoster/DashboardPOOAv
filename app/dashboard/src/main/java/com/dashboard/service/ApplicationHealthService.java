@@ -2,6 +2,7 @@ package com.dashboard.service;
 
 import com.dashboard.dto.ApplicationHealthDTO;
 import com.dashboard.model.Application;
+import com.dashboard.model.Execution;
 import com.dashboard.model.ExecutionResult;
 
 import lombok.RequiredArgsConstructor;
@@ -15,21 +16,23 @@ import java.util.List;
 public class ApplicationHealthService {
 
     private final ApplicationService applicationService;
-
     private final ExecutionResultService executionResultService;
 
     public ApplicationHealthDTO buildHealth(
             Long applicationId) {
 
-        Application application =
-                applicationService.findById(
+        Application application
+                = applicationService.findById(
                         applicationId);
 
-        List<ExecutionResult> results =
-                executionResultService
+        List<ExecutionResult> results
+                = executionResultService
                         .findByApplicationId(
                                 applicationId);
 
+        /*
+         * Aplicación sin historial.
+         */
         if (results.isEmpty()) {
 
             return ApplicationHealthDTO.builder()
@@ -50,36 +53,63 @@ public class ApplicationHealthService {
                     .build();
         }
 
-        ExecutionResult lastResult =
-                results.get(0);
+        /*
+         * Recuperar el último resultado.
+         */
+        ExecutionResult lastResult
+                = results.get(0);
 
-        double average =
-                executionResultService
+        /*
+         * Obtener el estado de negocio
+         * desde la ejecución asociada.
+         *
+         * Estados posibles:
+         * OK, WARNING, DEGRADED, ERROR.
+         */
+        String currentStatus = "UNKNOWN";
+
+        Execution lastExecution
+                = lastResult.getExecution();
+
+        if (lastExecution != null
+                && lastExecution.getStatus() != null) {
+
+            currentStatus
+                    = lastExecution.getStatus().name();
+        }
+
+        /*
+         * Calcular métricas históricas.
+         */
+        double average
+                = executionResultService
                         .calculateAverageResponseTime(
                                 applicationId);
 
-        double standardDeviation =
-                executionResultService
+        double standardDeviation
+                = executionResultService
                         .calculateStandardDeviation(
                                 applicationId);
 
-        int minimum =
-                executionResultService
+        int minimum
+                = executionResultService
                         .calculateMinResponseTime(
                                 applicationId);
 
-        int maximum =
-                executionResultService
+        int maximum
+                = executionResultService
                         .calculateMaxResponseTime(
                                 applicationId);
 
-        double dynamicThreshold =
-                executionResultService
+        double dynamicThreshold
+                = executionResultService
                         .calculateDynamicThreshold(
                                 applicationId);
 
         /*
-         * Score inicial simple.
+         * Calcular Health Score.
+         *
+         * Se conserva el algoritmo existente.
          */
         int healthScore = 100;
 
@@ -101,10 +131,16 @@ public class ApplicationHealthService {
             healthScore -= 30;
         }
 
+        /*
+         * Evitar puntajes negativos.
+         */
         if (healthScore < 0) {
             healthScore = 0;
         }
 
+        /*
+         * Construir DTO para el dashboard.
+         */
         return ApplicationHealthDTO.builder()
                 .applicationId(
                         application.getId())
@@ -115,7 +151,7 @@ public class ApplicationHealthService {
                 .criticality(
                         application.getCriticality())
                 .currentStatus(
-                        lastResult.getStatus())
+                        currentStatus)
                 .lastResponseTime(
                         lastResult.getResponseTimeMs())
                 .averageResponseTime(
