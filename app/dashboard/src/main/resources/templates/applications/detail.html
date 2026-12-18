@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{fragments/head :: head(title='Detalle Aplicación')}"></head>
 
 <body>
 
-    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+    <a class="skip-link" href="#main-content">
+        Saltar al contenido principal
+    </a>
 
     <header th:replace="~{fragments/navbar :: topbar}"></header>
 
@@ -13,7 +17,10 @@
 
         <aside th:replace="~{fragments/navbar :: sidebar(active='applications')}"></aside>
 
-        <div class="app-sidebar-backdrop" data-nav-close hidden aria-hidden="true"></div>
+        <div class="app-sidebar-backdrop"
+             data-nav-close
+             hidden
+             aria-hidden="true"></div>
 
         <div class="app-main">
 
@@ -23,323 +30,542 @@
                     th:replace="~{fragments/page-header :: pageHeader(section='[01] / APLICACIONES / DETALLE', title=${monitoredApplication.nombre})}">
                 </header>
 
-                <section class="application-detail-heading" aria-label="Identificación y estado">
+                <!-- IDENTIFICACION Y ESTADO -->
+
+                <section class="application-detail-heading"
+                         aria-label="Identificación y estado">
+
                     <div class="detail-heading-status">
-                        <span class="detail-eyebrow">Estado actual</span>
+
+                        <span class="detail-eyebrow">
+                            Estado actual
+                        </span>
+
                         <span class="status-badge"
-                            th:classappend="${applicationHealth.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(applicationHealth.currentStatus) : ' status-badge--unknown'}"
-                            th:text="${applicationHealth.currentStatus}"></span>
+                              th:classappend="${applicationHealth.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(applicationHealth.currentStatus) : ' status-badge--unknown'}"
+                              th:text="${applicationHealth.currentStatus}">
+                        </span>
+
                     </div>
+
                     <div class="detail-actions">
 
-                        <a class="button button--secondary" th:href="@{/applications}">
+                        <a class="button button--secondary"
+                           th:href="@{/applications}">
                             Volver a aplicaciones
                         </a>
 
                         <a class="button button--primary"
-                            th:href="@{/applications/edit/{id}(id=${monitoredApplication.id})}"
-                            sec:authorize="hasRole('ADMIN')">
+                           th:href="@{/applications/edit/{id}(id=${monitoredApplication.id})}"
+                           sec:authorize="hasRole('ADMIN')">
                             Editar
                         </a>
 
-                        <form th:action="@{/applications/{id}/monitor(id=${monitoredApplication.id})}" method="post"
-                            style="display:inline;" sec:authorize="hasRole('ADMIN')">
+                        <form
+                            th:action="@{/applications/{id}/monitor(id=${monitoredApplication.id})}"
+                            method="post"
+                            style="display:inline;"
+                            sec:authorize="hasRole('ADMIN')">
 
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
 
-                            <button type="submit" class="button button--primary">
+                            <button type="submit"
+                                    class="button button--primary">
                                 Ejecutar Monitoreo
                             </button>
 
                         </form>
 
                     </div>
+
                 </section>
-                <section class="detail-section" th:if="${lastStatus != null}">
+
+                <!-- RESULTADO DEL MONITOREO MANUAL -->
+
+                <section class="detail-section"
+                         th:if="${lastStatus != null}">
 
                     <header class="panel__header">
+
                         <h2 class="panel__title">
                             Resultado del monitoreo manual
                         </h2>
+
                     </header>
 
                     <div class="detail-record-grid">
 
                         <dl class="detail-record">
+
                             <dt>Resultado técnico</dt>
+
                             <dd>
-                                <span class="status-badge" th:text="${lastStatus}">
+                                <span class="status-badge"
+                                      th:text="${lastStatus}">
                                 </span>
                             </dd>
+
                         </dl>
 
                         <dl class="detail-record">
+
                             <dt>HTTP</dt>
-                            <dd th:text="${lastHttpStatus}">
-                            </dd>
+
+                            <dd th:text="${lastHttpStatus}"></dd>
+
                         </dl>
 
                         <dl class="detail-record">
+
                             <dt>Tiempo de respuesta</dt>
+
                             <dd>
-                                <span th:text="${lastResponseTime}">
-                                </span>
+                                <span th:text="${lastResponseTime}"></span>
                                 ms
                             </dd>
+
                         </dl>
 
                     </div>
 
                 </section>
 
-                <section class="detail-section" aria-labelledby="application-info-title">
+                <!-- INFORMACION DE LA APLICACION -->
+
+                <section class="detail-section"
+                         aria-labelledby="application-info-title">
+
                     <header class="panel__header">
-                        <h2 id="application-info-title" class="panel__title">Información de la aplicación</h2>
+
+                        <h2 id="application-info-title"
+                            class="panel__title">
+                            Información de la aplicación
+                        </h2>
+
                     </header>
+
                     <div class="detail-record-grid">
+
                         <dl class="detail-record">
+
                             <dt>ID</dt>
+
                             <dd th:text="${monitoredApplication.id}"></dd>
+
                         </dl>
+
                         <dl class="detail-record detail-record--wide">
+
                             <dt>URL</dt>
+
                             <dd>
-                                <a th:href="${monitoredApplication.url}" th:text="${monitoredApplication.url}"
-                                    target="_blank" rel="noopener noreferrer"></a>
+                                <a th:href="${monitoredApplication.url}"
+                                   th:text="${monitoredApplication.url}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                </a>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-record">
+
                             <dt>Tipo</dt>
+
                             <dd th:text="${monitoredApplication.tipo}"></dd>
+
                         </dl>
+
                         <dl class="detail-record">
+
                             <dt>Criticidad</dt>
+
                             <dd th:text="${monitoredApplication.criticality}"></dd>
+
                         </dl>
+
                         <dl class="detail-record">
+
                             <dt>ID externo</dt>
+
                             <dd th:text="${monitoredApplication.externalId}"></dd>
+
                         </dl>
+
                         <dl class="detail-record">
+
                             <dt>Activo</dt>
+
                             <dd th:text="${monitoredApplication.activo}"></dd>
+
                         </dl>
+
                     </div>
+
                 </section>
 
-                <section class="detail-section" aria-labelledby="health-metrics-title">
+                <!-- ESTADO Y METRICAS -->
+
+                <section class="detail-section"
+                         aria-labelledby="health-metrics-title">
+
                     <header class="panel__header">
-                        <h2 id="health-metrics-title" class="panel__title">Estado y métricas</h2>
+
+                        <h2 id="health-metrics-title"
+                            class="panel__title">
+                            Estado y métricas
+                        </h2>
+
                     </header>
 
                     <div class="detail-primary-metrics">
+
                         <article class="detail-metric detail-metric--health">
-                            <span class="detail-metric__label">Puntaje de salud</span>
-                            <strong class="detail-metric__value" th:text="${applicationHealth.healthScore}"></strong>
-                            <span class="detail-metric__unit">/ 100</span>
+
+                            <span class="detail-metric__label">
+                                Puntaje de salud
+                            </span>
+
+                            <strong class="detail-metric__value"
+                                    th:text="${applicationHealth.healthScore}">
+                            </strong>
+
+                            <span class="detail-metric__unit">
+                                / 100
+                            </span>
+
                         </article>
+
                         <article class="detail-metric detail-metric--status">
-                            <span class="detail-metric__label">Estado actual</span>
+
+                            <span class="detail-metric__label">
+                                Estado actual
+                            </span>
+
                             <span class="status-badge"
-                                th:classappend="${applicationHealth.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(applicationHealth.currentStatus) : ' status-badge--unknown'}"
-                                th:text="${applicationHealth.currentStatus}"></span>
+                                  th:classappend="${applicationHealth.currentStatus != null ? ' status-badge--' + #strings.toLowerCase(applicationHealth.currentStatus) : ' status-badge--unknown'}"
+                                  th:text="${applicationHealth.currentStatus}">
+                            </span>
+
                         </article>
+
                     </div>
 
                     <div class="detail-metric-grid">
+
                         <dl class="detail-metric-card">
+
                             <dt>Última respuesta</dt>
+
                             <dd>
                                 <strong th:text="${applicationHealth.lastResponseTime}"></strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Promedio</dt>
+
                             <dd>
                                 <strong
-                                    th:text="${#numbers.formatDecimal(applicationHealth.averageResponseTime,1,2)}"></strong>
+                                    th:text="${applicationHealth.averageResponseTime != null ? #numbers.formatDecimal(applicationHealth.averageResponseTime,1,2) : 'Sin datos'}">
+                                </strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Desvío estándar</dt>
+
                             <dd>
                                 <strong
-                                    th:text="${#numbers.formatDecimal(applicationHealth.standardDeviation,1,2)}"></strong>
+                                    th:text="${applicationHealth.standardDeviation != null ? #numbers.formatDecimal(applicationHealth.standardDeviation,1,2) : 'Sin datos'}">
+                                </strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Umbral dinámico</dt>
+
                             <dd>
                                 <strong
-                                    th:text="${#numbers.formatDecimal(applicationHealth.dynamicThreshold,1,2)}"></strong>
+                                    th:text="${applicationHealth.dynamicThreshold != null ? #numbers.formatDecimal(applicationHealth.dynamicThreshold,1,2) : 'Sin datos'}">
+                                </strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Tiempo mínimo</dt>
+
                             <dd>
                                 <strong th:text="${applicationHealth.minResponseTime}"></strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Tiempo máximo</dt>
+
                             <dd>
                                 <strong th:text="${applicationHealth.maxResponseTime}"></strong>
                                 <span> ms</span>
                             </dd>
+
                         </dl>
+
                         <dl class="detail-metric-card">
+
                             <dt>Ejecuciones analizadas</dt>
-                            <dd><strong th:text="${applicationHealth.totalExecutions}"></strong></dd>
+
+                            <dd>
+                                <strong th:text="${applicationHealth.totalExecutions}"></strong>
+                            </dd>
+
                         </dl>
+
                     </div>
+
                 </section>
 
-                <section class="detail-section detail-history" aria-labelledby="history-title">
+                <!-- HISTORIAL DE RESULTADOS -->
+
+                <section class="detail-section detail-history"
+                         aria-labelledby="history-title">
+
                     <header class="panel__header">
-                        <h2 id="history-title" class="panel__title">Historial de Resultados</h2>
+
+                        <h2 id="history-title"
+                            class="panel__title">
+                            Historial de Resultados
+                        </h2>
+
                     </header>
 
-                    <form class="filter-form" method="get"
-                        th:action="@{/applications/{id}(id=${monitoredApplication.id})}"
-                        aria-label="Filtros del historial de resultados">
+                    <!-- FILTROS -->
+
+                    <form class="filter-form"
+                          method="get"
+                          th:action="@{/applications/{id}(id=${monitoredApplication.id})}"
+                          aria-label="Filtros del historial de resultados">
 
                         <div class="filter-form__fields">
 
                             <label class="filter-field">
-                                <span class="filter-label">Resultado técnico</span>
-                                <select name="status" onchange="this.form.page.value=0; this.form.submit()">
-                                    <option value="" th:selected="${status == null || status == ''}">
+
+                                <span class="filter-label">
+                                    Resultado técnico
+                                </span>
+
+                                <select name="status"
+                                        onchange="this.form.page.value=0; this.form.submit()">
+
+                                    <option value=""
+                                            th:selected="${status == null || status == ''}">
                                         Todos
                                     </option>
-                                    <option value="OK" th:selected="${status == 'OK'}">
+
+                                    <option value="OK"
+                                            th:selected="${status == 'OK'}">
                                         OK
                                     </option>
-                                    <option value="FAIL" th:selected="${status == 'FAIL'}">
+
+                                    <option value="FAIL"
+                                            th:selected="${status == 'FAIL'}">
                                         FAIL
                                     </option>
+
                                 </select>
+
                             </label>
 
                             <label class="filter-field">
-                                <span class="filter-label">Mostrar</span>
-                                <select name="size" onchange="this.form.page.value=0; this.form.submit()">
-                                    <option value="10" th:selected="${pageSize == 10}">
+
+                                <span class="filter-label">
+                                    Mostrar
+                                </span>
+
+                                <select name="size"
+                                        onchange="this.form.page.value=0; this.form.submit()">
+
+                                    <option value="10"
+                                            th:selected="${pageSize == 10}">
                                         10
                                     </option>
-                                    <option value="20" th:selected="${pageSize == 20}">
+
+                                    <option value="20"
+                                            th:selected="${pageSize == 20}">
                                         20
                                     </option>
-                                    <option value="50" th:selected="${pageSize == 50}">
+
+                                    <option value="50"
+                                            th:selected="${pageSize == 50}">
                                         50
                                     </option>
-                                    <option value="100" th:selected="${pageSize == 100}">
+
+                                    <option value="100"
+                                            th:selected="${pageSize == 100}">
                                         100
                                     </option>
+
                                 </select>
+
                             </label>
 
-                            <input type="hidden" name="page" value="0">
+                            <input type="hidden"
+                                   name="page"
+                                   value="0">
 
                         </div>
 
                         <div class="filter-actions">
-                            <button type="submit" class="button button--primary">
+
+                            <button type="submit"
+                                    class="button button--primary">
                                 Filtrar
                             </button>
-                            <button type="button" class="button button--secondary"
-                                th:onclick="|window.location='/applications/${monitoredApplication.id}'|">
+
+                            <button type="button"
+                                    class="button button--secondary"
+                                    th:onclick="|window.location='/applications/${monitoredApplication.id}'|">
                                 Limpiar filtros
                             </button>
+
                         </div>
 
                     </form>
 
+                    <!-- TABLA HISTORICA -->
+
                     <div class="data-table-wrap">
-    <table class="data-table">
 
-        <thead>
-            <tr>
-                <th>ID EXTERNO</th>
-                <th>Estado de negocio</th>
-                <th>Resultado técnico</th>
-                <th>HTTP</th>
-                <th>Duración (ms)</th>
-                <th>Error</th>
-            </tr>
-        </thead>
+                        <table class="data-table">
 
-        <tbody>
-            <tr th:each="result : ${executionResults.content}">
+                            <thead>
 
-                <td th:text="${result.externalId}"></td>
+                                <tr>
+                                    <th>ID EXTERNO</th>
+                                    <th>Estado de negocio</th>
+                                    <th>Resultado técnico</th>
+                                    <th>HTTP</th>
+                                    <th>Duración (ms)</th>
+                                    <th>Error</th>
+                                </tr>
 
-                <!-- Estado calculado por la regla de negocio -->
-                <td>
-                    <span class="status-badge"
-                        th:with="businessStatus=${result.execution != null && result.execution.status != null ? result.execution.status.name() : 'UNKNOWN'}"
-                        th:classappend="${' status-badge--' + #strings.toLowerCase(businessStatus)}"
-                        th:text="${businessStatus}">
-                    </span>
-                </td>
+                            </thead>
 
-                <!-- Resultado técnico del health check -->
-                <td>
-                    <span class="status-badge"
-                        th:classappend="${result.status != null ? ' status-badge--' + #strings.toLowerCase(result.status) : ' status-badge--unknown'}"
-                        th:text="${result.status != null ? result.status : 'UNKNOWN'}">
-                    </span>
-                </td>
+                            <tbody>
 
-                <td th:text="${result.httpStatus}"></td>
+                                <tr th:each="result : ${executionResults.content}">
 
-                <td th:text="${result.responseTimeMs}"></td>
+                                    <td th:text="${result.externalId}"></td>
 
-                <td th:text="${result.error}"></td>
+                                    <!-- Estado de negocio -->
 
-            </tr>
-        </tbody>
+                                    <td>
 
-    </table>
-</div>
+                                        <span class="status-badge"
+                                              th:with="businessStatus=${result.execution != null && result.execution.status != null ? result.execution.status.name() : 'UNKNOWN'}"
+                                              th:classappend="${' status-badge--' + #strings.toLowerCase(businessStatus)}"
+                                              th:text="${businessStatus}">
+                                        </span>
+
+                                    </td>
+
+                                    <!-- Resultado técnico -->
+
+                                    <td>
+
+                                        <span class="status-badge"
+                                              th:classappend="${result.status != null ? ' status-badge--' + #strings.toLowerCase(result.status) : ' status-badge--unknown'}"
+                                              th:text="${result.status != null ? result.status : 'UNKNOWN'}">
+                                        </span>
+
+                                    </td>
+
+                                    <td th:text="${result.httpStatus}"></td>
+
+                                    <td th:text="${result.responseTimeMs}"></td>
+
+                                    <td th:text="${result.error}"></td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINACION -->
 
                     <div class="pagination">
+
                         <span class="pagination__status">
+
                             Página
+
                             <span th:text="${currentPage + 1}">1</span>
+
                             de
+
                             <span th:text="${totalPages}">1</span>
+
                         </span>
 
                         <div class="pagination__links">
-                            <a class="pagination__link" th:if="${currentPage > 0}" th:href="@{/applications/{id}
-                               (id=${monitoredApplication.id},
-                               page=${currentPage - 1},
-                               size=${pageSize},
-                               status=${status})}">
+
+                            <a class="pagination__link"
+                               th:if="${currentPage > 0}"
+                               th:href="@{/applications/{id}(
+                                   id=${monitoredApplication.id},
+                                   page=${currentPage - 1},
+                                   size=${pageSize},
+                                   status=${status}
+                               )}">
                                 ← Anterior
                             </a>
-                            <span class="pagination__link" th:unless="${currentPage > 0}" aria-disabled="true">
+
+                            <span class="pagination__link"
+                                  th:unless="${currentPage > 0}"
+                                  aria-disabled="true">
                                 ← Anterior
                             </span>
 
-                            <a class="pagination__link" th:if="${currentPage + 1 < totalPages}" th:href="@{/applications/{id}
-                               (id=${monitoredApplication.id},
-                               page=${currentPage + 1},
-                               size=${pageSize},
-                               status=${status})}">
+                            <a class="pagination__link"
+                               th:if="${currentPage + 1 < totalPages}"
+                               th:href="@{/applications/{id}(
+                                   id=${monitoredApplication.id},
+                                   page=${currentPage + 1},
+                                   size=${pageSize},
+                                   status=${status}
+                               )}">
                                 Siguiente →
                             </a>
-                            <span class="pagination__link" th:unless="${currentPage + 1 < totalPages}"
-                                aria-disabled="true">
+
+                            <span class="pagination__link"
+                                  th:unless="${currentPage + 1 < totalPages}"
+                                  aria-disabled="true">
                                 Siguiente →
                             </span>
+
                         </div>
+
                     </div>
+
                 </section>
 
             </main>

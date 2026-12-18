@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -70,7 +71,74 @@ public class ApplicationService {
     public Application save(
             Application application) {
 
-        return repository.save(application);
+        /*
+         * CREAR APLICACION
+         *
+         * Si la aplicación es nueva y no tiene
+         * externalId, generar automáticamente
+         * un identificador UUID.
+         *
+         * Si proviene de una importación JSON,
+         * conservar el identificador recibido.
+         */
+        if (application.getId() == null) {
+
+            if (application.getExternalId() == null
+                    || application.getExternalId().isBlank()) {
+
+                application.setExternalId(
+                        UUID.randomUUID().toString());
+            }
+
+            return repository.save(application);
+        }
+
+        /*
+         * EDITAR APLICACION
+         *
+         * Recuperar la entidad existente para
+         * conservar su identificador externo
+         * y sus relaciones con otras entidades.
+         */
+        Application existingApplication
+                = repository.findById(application.getId())
+                        .orElseThrow(()
+                                -> new RuntimeException(
+                                        "No se encontró la aplicación con ID: "
+                                        + application.getId()));
+
+        /*
+         * Actualizar únicamente los campos
+         * administrables desde el formulario.
+         */
+        existingApplication.setNombre(
+                application.getNombre());
+
+        existingApplication.setUrl(
+                application.getUrl());
+
+        existingApplication.setDescripcion(
+                application.getDescripcion());
+
+        existingApplication.setTipo(
+                application.getTipo());
+
+        existingApplication.setCriticality(
+                application.getCriticality());
+
+        existingApplication.setUmbralRespuestaMs(
+                application.getUmbralRespuestaMs());
+
+        existingApplication.setActivo(
+                application.getActivo());
+
+        /*
+         * No modificar externalId.
+         *
+         * Tampoco modificar las relaciones
+         * con Execution y ExecutionResult.
+         */
+        return repository.save(existingApplication);
     }
 
     public Application findById(
@@ -92,8 +160,7 @@ public class ApplicationService {
     public void deactivate(
             Long id) {
 
-        Application application
-                = findById(id);
+        Application application = findById(id);
 
         application.setActivo(false);
 
@@ -101,7 +168,6 @@ public class ApplicationService {
     }
 
     public long count() {
-
         return repository.count();
     }
 

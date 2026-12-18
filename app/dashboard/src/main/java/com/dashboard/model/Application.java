@@ -22,7 +22,8 @@ public class Application {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "El identificador externo es obligatorio")
+    // Identificador externo generado automáticamente
+    // o conservado cuando proviene de una importación JSON.
     @Column(nullable = false, unique = true)
     private String externalId;
 
