@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -32,6 +34,9 @@ public class ScheduledMonitorService {
 
     private static final int DEFAULT_TIMEOUT_SECONDS = 5;
 
+    public static final String CYCLE_COMPLETED_EVENT
+            = "monitoring-cycle-completed";
+
     private final ApplicationService applicationService;
     private final HealthCheckEngineService healthCheckEngineService;
     private final ExecutionService executionService;
@@ -39,14 +44,22 @@ public class ScheduledMonitorService {
     private final HealthCheckProcessor processor;
     private final PlatformTransactionManager transactionManager;
 
+    // Publicador de eventos de Spring
+    private final ApplicationEventPublisher eventPublisher;
+
     /*
      * Ejecutar monitoreo cada 5 minutos.
      */
     @Scheduled(fixedRate = 300000)
     public void monitorApplications() {
 
+        logger.info("Iniciando ciclo automático de monitoreo");
+
         List<Application> applications
                 = applicationService.findActiveApplications();
+
+        int successfulExecutions = 0;
+        int failedExecutions = 0;
 
         for (Application application : applications) {
 
@@ -54,7 +67,11 @@ public class ScheduledMonitorService {
 
                 monitorApplication(application);
 
+                successfulExecutions++;
+
             } catch (RuntimeException e) {
+
+                failedExecutions++;
 
                 /*
                  * Un error no debe impedir
@@ -68,6 +85,38 @@ public class ScheduledMonitorService {
                 );
             }
         }
+
+        /*
+         * Todas las aplicaciones del ciclo
+         * ya fueron procesadas.
+         *
+         * Las transacciones individuales
+         * finalizaron antes de llegar aquí.
+         */
+        logger.info(
+                "Ciclo finalizado. Aplicaciones={}, exitosas={}, fallidas={}",
+                applications.size(),
+                successfulExecutions,
+                failedExecutions
+        );
+
+        /*
+         * Publicar un evento para informar
+         * que hay nuevos datos disponibles.
+         *
+         * Se emite una única notificación
+         * por ciclo completo.
+         */
+        eventPublisher.publishEvent(
+                new PayloadApplicationEvent<>(
+                        this,
+                        CYCLE_COMPLETED_EVENT
+                )
+        );
+
+        logger.info(
+                "Evento de actualización del dashboard publicado"
+        );
     }
 
     /*
