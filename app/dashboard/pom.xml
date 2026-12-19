@@ -15,7 +15,7 @@
 
     <groupId>com.dashboard</groupId>
     <artifactId>dashboard</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 
     <properties>
         <java.version>21</java.version>
@@ -42,11 +42,11 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- SQLite (modo ejecutable final) -->
+        <!-- H2 File (distribución Windows) -->
         <dependency>
-            <groupId>org.xerial</groupId>
-            <artifactId>sqlite-jdbc</artifactId>
-            <version>3.45.1.0</version>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- Validación de DTOs -->
