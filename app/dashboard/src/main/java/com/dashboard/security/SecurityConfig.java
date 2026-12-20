@@ -17,39 +17,105 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(auth -> auth
+                        /*
+                         * Recursos públicos.
+                         */
                         .requestMatchers(
                                 "/login",
                                 "/css/**",
                                 "/js/**",
                                 "/error"
                         ).permitAll()
+                        /*
+                         * Estado técnico de la aplicación.
+                         * Exclusivo para ADMIN.
+                         */
                         .requestMatchers(
-                                HttpMethod.POST,
-                                "/applications/save",
-                                "/applications/*/monitor",
-                                "/applications/deactivate/**",
-                                "/applications/import",
-                                "/healthchecks/iis"
+                                HttpMethod.GET,
+                                "/status"
                         ).hasRole("ADMIN")
+                        /*
+                         * Administración de usuarios.
+                         * Todas las operaciones requieren ADMIN.
+                         */
+                        .requestMatchers(
+                                "/users",
+                                "/users/**"
+                        ).hasRole("ADMIN")
+                        /*
+                         * API de recepción de Health Checks.
+                         * Exclusiva para ADMIN.
+                         */
+                        .requestMatchers(
+                                "/healthchecks/iis",
+                                "/healthchecks/iis/**"
+                        ).hasRole("ADMIN")
+                        /*
+                         * Pantallas administrativas
+                         * de aplicaciones.
+                         */
                         .requestMatchers(
                                 "/applications/new",
                                 "/applications/edit/**",
-                                "/applications/import",
-                                "/users/**"
+                                "/applications/import"
+                        ).hasRole("ADMIN")
+                        /*
+                         * Operaciones de escritura.
+                         * Protegidas independientemente
+                         * de la ruta específica.
+                         */
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/applications",
+                                "/applications/**"
                         ).hasRole("ADMIN")
                         .requestMatchers(
+                                HttpMethod.PUT,
+                                "/applications",
+                                "/applications/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/applications",
+                                "/applications/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/applications",
+                                "/applications/**"
+                        ).hasRole("ADMIN")
+                        /*
+                         * Dashboard y consultas.
+                         * Accesibles para ADMIN y USER.
+                         */
+                        .requestMatchers(
+                                HttpMethod.GET,
                                 "/",
                                 "/applications",
                                 "/applications/**",
-                                "/executions/**"
+                                "/executions",
+                                "/executions/**",
+                                "/scripts",
+                                "/scripts/**",
+                                "/dashboard/events"
                         ).hasAnyRole("ADMIN", "USER")
+                        /*
+                         * Resto de solicitudes:
+                         * requieren autenticación.
+                         */
                         .anyRequest().authenticated()
                 )
+                /*
+                 * Autenticación por formulario.
+                 */
                 .formLogin(form -> form
                         .loginPage("/login")
                         .defaultSuccessUrl("/", true)
                         .permitAll()
                 )
+                /*
+                 * Cierre de sesión.
+                 */
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
@@ -58,6 +124,9 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /*
+     * Cifrado seguro de contraseñas.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
