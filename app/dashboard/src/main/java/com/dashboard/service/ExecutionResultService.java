@@ -2,10 +2,11 @@ package com.dashboard.service;
 
 import com.dashboard.model.ExecutionResult;
 import com.dashboard.repository.ExecutionResultRepository;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,13 +23,21 @@ public class ExecutionResultService {
         return repository.save(executionResult);
     }
 
+    /**
+     * Historial de resultados de una aplicación. Ordenado por fecha de
+     * finalización descendente y por ID descendente en caso de empate.
+     */
     public List<ExecutionResult> findByApplicationId(
             Long applicationId) {
 
-        return repository.findByApplicationIdOrderByIdDesc(
-                applicationId);
+        return repository
+                .findByApplicationIdOrderByExecution_EndTimeDescIdDesc(
+                        applicationId);
     }
 
+    /**
+     * Historial paginado con filtro opcional de estado.
+     */
     public Page<ExecutionResult> findByApplicationId(
             Long applicationId,
             String status,
@@ -37,18 +46,21 @@ public class ExecutionResultService {
         if (status == null || status.isBlank()) {
 
             return repository
-                    .findByApplicationIdOrderByIdDesc(
+                    .findByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                             applicationId,
                             pageable);
         }
 
         return repository
-                .findByApplicationIdAndStatusOrderByIdDesc(
+                .findByApplicationIdAndStatusOrderByExecution_EndTimeDescIdDesc(
                         applicationId,
                         status,
                         pageable);
     }
 
+    /**
+     * Recuperar los tiempos de respuesta históricos.
+     */
     public List<Integer> getResponseTimes(
             Long applicationId) {
 
@@ -77,7 +89,7 @@ public class ExecutionResultService {
     }
 
     /**
-     * Desvío estándar poblacional.
+     * Desvio estandar poblacional.
      */
     public double calculateStandardDeviation(
             Long applicationId) {
@@ -141,9 +153,9 @@ public class ExecutionResultService {
     }
 
     /**
-     * Baseline adaptativo
+     * Baseline adaptativo.
      *
-     * Umbral dinámico = promedio + 2 * desvío
+     * Umbral dinamico = promedio + 2 * desvio estandar.
      */
     public double calculateDynamicThreshold(
             Long applicationId) {
@@ -161,24 +173,21 @@ public class ExecutionResultService {
     }
 
     /**
-     * Último resultado conocido.
+     * Ultimo resultado conocido de una aplicacion. Se utiliza la fecha de
+     * finalizacion de Execution.
+     *
+     * No es necesario recuperar todo el historial.
      */
     public ExecutionResult getLastResult(
             Long applicationId) {
 
-        List<ExecutionResult> results
-                = findByApplicationId(
+        return repository
+                .findFirstByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                         applicationId);
-
-        if (results.isEmpty()) {
-            return null;
-        }
-
-        return results.get(0);
     }
 
     /**
-     * Cantidad de resultados históricos.
+     * Cantidad de resultados historicos.
      */
     public int countResults(
             Long applicationId) {
@@ -188,7 +197,7 @@ public class ExecutionResultService {
     }
 
     /* ======================================
-       - Dashboard Analítico -
+       - Dashboard Analitico -
        ====================================== */
     public List<ExecutionResult>
             getTop5BestPerformance() {

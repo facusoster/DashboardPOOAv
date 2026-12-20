@@ -10,60 +10,49 @@ import java.util.List;
 public interface ExecutionResultRepository
         extends JpaRepository<ExecutionResult, Long> {
 
+    // Historial cronológico: último finalizado primero.
     List<ExecutionResult>
-            findByApplicationIdOrderByIdDesc(
+            findByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                     Long applicationId);
 
     List<ExecutionResult>
             findByApplicationId(
                     Long applicationId);
 
-    /**
-     * Nuevo: Historial paginado para detalle aplicación.
-     */
+    // Historial paginado.
     Page<ExecutionResult>
-            findByApplicationIdOrderByIdDesc(
+            findByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                     Long applicationId,
                     Pageable pageable);
 
-    /**
-     * Nuevo: Historial paginado filtrado por estado.
-     */
+    // Historial paginado filtrado por estado.
     Page<ExecutionResult>
-            findByApplicationIdAndStatusOrderByIdDesc(
+            findByApplicationIdAndStatusOrderByExecution_EndTimeDescIdDesc(
                     Long applicationId,
                     String status,
                     Pageable pageable);
 
-    /**
-     * Último resultado conocido para una aplicación.
-     */
+    // Último resultado por fecha de finalización.
     ExecutionResult
-            findFirstByApplicationIdOrderByIdDesc(
+            findFirstByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                     Long applicationId);
 
-    /**
-     * Últimos 50 resultados para score y tendencias.
-     */
+    // Últimos 50 resultados.
     List<ExecutionResult>
-            findTop50ByApplicationIdOrderByIdDesc(
+            findTop50ByApplicationIdOrderByExecution_EndTimeDescIdDesc(
                     Long applicationId);
 
     long countByApplicationId(
             Long applicationId);
 
-    /**
-     * Rendimiento.
-     */
+    // Rendimiento.
     List<ExecutionResult>
             findTop5ByOrderByResponseTimeMsAsc();
 
     List<ExecutionResult>
             findTop5ByOrderByResponseTimeMsDesc();
 
-    /**
-     * Confiabilidad.
-     */
+    // Confiabilidad.
     List<ExecutionResult>
             findTop5ByStatusOrderByResponseTimeMsAsc(
                     String status);
