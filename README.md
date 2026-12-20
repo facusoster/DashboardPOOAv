@@ -2,168 +2,330 @@
 
 Proyecto académico desarrollado para la materia **Programación Avanzada**, de la Tecnicatura Superior en Análisis de Sistemas de la Escuela Da Vinci.
 
-## Autor
+## Información académica
 
 - **Alumno:** Facundo Soster
 - **Profesor:** Lautaro Chiappero
 - **Comisión:** ACN3AV
+- **Año:** 2026
+- **Versión:** 0.1.0-SNAPSHOT
+- **Java:** 21
+- **Spring Boot:** 4.1.1
 
-## Descripción
+## 1. Descripción
 
-Dashboard web desarrollado con Java 21 y Spring Boot para centralizar el monitoreo de aplicaciones y servicios.
+Dashboard web desarrollado con Java y Spring Boot para administrar, monitorear y consultar el estado de aplicaciones y servicios.
 
-El sistema recibe resultados de health checks en formato JSON mediante una API REST, procesa la información aplicando reglas de negocio, determina el estado de las aplicaciones y registra las ejecuciones en PostgreSQL para su posterior consulta desde la interfaz web.
+El sistema permite registrar aplicaciones, configurar parámetros de monitoreo, ejecutar Health Checks y almacenar los resultados para su posterior análisis.
 
-Actualmente, la integración de monitoreo implementada corresponde a aplicaciones IIS mediante scripts PowerShell.
+Durante el desarrollo se evolucionó desde un modelo basado principalmente en resultados externos enviados por scripts PowerShell hacia un sistema que también dispone de un motor HTTP autónomo desarrollado en Java.
 
-## Funcionalidades
+El monitoreo puede ejecutarse manualmente o de manera automática mediante un scheduler.
+
+Los resultados son procesados aplicando reglas de negocio para determinar estados de salud, calcular indicadores y mantener un historial de ejecuciones.
+
+La información se presenta mediante una interfaz web con autenticación, administración de aplicaciones, métricas, rankings y actualización automática del dashboard.
+
+## 2. Funcionalidades principales
+
+### Administración de aplicaciones
+
+- Registro de aplicaciones monitoreadas.
+- Modificación de parámetros de configuración.
+- Activación y desactivación de aplicaciones.
+- Configuración de URL de monitoreo.
+- Definición de criticidad y umbrales.
+- Consulta de aplicaciones y sus resultados.
+
+### Monitoreo
+
+- Motor HTTP autónomo desarrollado en Java.
+- Ejecución manual de Health Checks.
+- Monitoreo automático mediante Spring Scheduling.
+- Procesamiento de resultados de monitoreo.
+- Evaluación de estados mediante reglas de negocio.
+- Registro de tiempos de respuesta.
+- Persistencia de ejecuciones y resultados.
+- Integración con resultados externos mediante API REST.
+
+### Análisis y visualización
 
 - Dashboard con indicadores generales.
-- Administración de aplicaciones monitoreadas.
-- Importación de aplicaciones.
-- Recepción de resultados mediante API REST.
-- Procesamiento de estados de salud.
+- Estados de salud OK, WARNING, DEGRADED y ERROR.
 - Evaluación mediante umbrales fijos y dinámicos.
-- Persistencia de ejecuciones y resultados.
-- Consulta del historial de ejecuciones.
-- Filtros y paginación.
-- Visualización de indicadores y rankings.
+- Cálculo de indicadores y Health Score.
+- Promedios y desvío estándar.
+- Rankings de aplicaciones.
+- Historial de ejecuciones.
+- Filtros, ordenamiento y paginación.
+- Actualización automática mediante Server-Sent Events (SSE).
 
-## Tecnologías
+### Seguridad
 
-**Backend**
+- Autenticación mediante Spring Security.
+- Roles ADMIN y USER.
+- Restricciones de acceso según permisos.
+- Protección CSRF.
+- Gestión de sesiones.
+- Páginas de error y acceso denegado.
+
+## 3. Tecnologías utilizadas
+
+### Backend
+
 - Java 21
 - Spring Boot 4.1.1
 - Spring MVC
 - Spring Data JPA
-- Hibernate
+- Hibernate ORM
+- Spring Security
+- Spring Scheduling
+- Maven Wrapper
 - Lombok
 
-**Frontend**
+### Frontend
+
 - Thymeleaf
 - HTML
 - CSS
 - JavaScript
+- Server-Sent Events (SSE)
 
-**Base de datos**
-- PostgreSQL 16
+### Persistencia
 
-**Agentes e infraestructura**
+- PostgreSQL para desarrollo en Ubuntu.
+- H2 File para la distribución Windows.
+
+### Herramientas e infraestructura
+
+- Ubuntu Server
+- Windows 11 x64
+- Docker y Docker Compose
 - PowerShell
-- Docker
-- Docker Compose
-- Windows Task Scheduler
+- Git
+- Maven Wrapper
+- Eclipse Temurin JDK 21
 
-## Arquitectura
+### Pruebas
 
-La aplicación está organizada en capas:
+- JUnit
+- Spring Boot Test
+- Mockito
+- Maven Surefire
 
-- **Controller:** recibe solicitudes web y peticiones REST.
-- **Service:** implementa la lógica de negocio.
-- **Repository:** gestiona el acceso a datos mediante Spring Data JPA.
+## 4. Arquitectura
+
+La aplicación utiliza una arquitectura organizada en capas, con separación entre la interfaz, la lógica de negocio y el acceso a datos.
+
+### Componentes principales
+
+- **Controller:** recibe solicitudes HTTP de la interfaz web y peticiones REST.
+- **Service:** implementa la lógica de negocio y coordina los monitoreos.
+- **Repository:** gestiona la persistencia mediante Spring Data JPA.
 - **Model:** representa las entidades del dominio.
-- **DTO:** define las estructuras de intercambio de información.
-- **Bridge:** contiene la interfaz `HealthCheckProcessor` y su implementación `DefaultHealthCheckProcessor`.
+- **DTO:** define las estructuras utilizadas para intercambiar información.
+- **Bridge:** contiene la interfaz HealthCheckProcessor y su implementación DefaultHealthCheckProcessor.
+- **Security:** implementa autenticación, autorización y restricciones de acceso.
 
-Flujo general:
+### Flujo principal de monitoreo
+
+1. Una aplicación registrada es seleccionada para monitoreo manual o automático.
+2. El servicio correspondiente solicita la ejecución del Health Check.
+3. El motor HTTP Java realiza la comprobación.
+4. Los resultados se procesan mediante los servicios y reglas de negocio.
+5. Se registra la ejecución y sus resultados.
+6. El dashboard permite consultar el estado, los indicadores y el historial.
+7. Los eventos SSE permiten actualizar la información presentada sin recargar manualmente la página.
+
+### Integración externa
+
+El proyecto conserva la integración de resultados externos mediante API REST, utilizada durante etapas anteriores con scripts PowerShell para aplicaciones IIS.
+
+Esta integración complementa al motor HTTP Java y no constituye el único mecanismo de monitoreo.
+
+## 5. Patrón de diseño Bridge
+
+El proyecto incorpora elementos del patrón Bridge para separar el procesamiento de resultados de monitoreo.
+
+Se implementaron:
+
+- Interfaz `HealthCheckProcessor`.
+- Implementación `DefaultHealthCheckProcessor`.
+- Inyección de dependencias mediante la interfaz.
+
+Esta separación permite desacoplar parte de la lógica de procesamiento y facilitar futuras extensiones.
+
+La abstracción completa de tecnologías monitoreadas y su conexión con distintos procesadores queda planteada como una evolución arquitectónica.
+
+No se considera implementada una integración específica para todas las tecnologías posibles.
+
+## 6. Reglas de negocio e indicadores
+
+Los resultados de monitoreo se evalúan mediante reglas que permiten interpretar la disponibilidad y el rendimiento de las aplicaciones.
+
+El sistema contempla:
+
+- Estados OK, WARNING, DEGRADED y ERROR.
+- Umbrales fijos y dinámicos.
+- Criticidad de las aplicaciones.
+- Tiempos de respuesta.
+- Promedios.
+- Desvío estándar.
+- Health Score.
+- Rankings e indicadores generales.
+
+El historial permite analizar las ejecuciones registradas y consultar resultados mediante filtros, ordenamiento y paginación.
+
+## 7. Entornos de ejecución
+
+El proyecto dispone de dos configuraciones principales.
+
+| Componente | Desarrollo | Distribución Windows |
+|---|---|---|
+| Sistema operativo | Ubuntu Server | Windows 11 x64 |
+| Java | Java 21 | JDK 21 incluido |
+| Spring Boot | 4.1.1 | 4.1.1 |
+| Base de datos | PostgreSQL | H2 File |
+| Perfil | dev | windows |
+| Construcción | Maven Wrapper | JAR precompilado |
+| Inicio | Maven / Java | iniciar-dashboard.bat |
+
+Ambos entornos utilizan el mismo proyecto Java y sus reglas de negocio.
+
+La distribución Windows está destinada a facilitar la ejecución y evaluación académica sin instalar un entorno de desarrollo.
+
+## 8. Ejecución en Windows
+
+### 8.1. Requisitos
+
+- Windows 11 x64.
+- Navegador web.
+- Puerto 8080 disponible.
+- Permisos para ejecutar la aplicación y escribir archivos en su carpeta.
+
+No es necesario instalar Java, Maven, PostgreSQL ni Docker.
+
+### 8.2. Preparación
+
+1. Obtener el archivo `Dashboard-Monitoreo-Windows.zip`.
+2. Extraerlo en una carpeta local.
+3. Ingresar a la carpeta `Dashboard-Monitoreo`.
+
+Estructura principal:
 
 ```text
-PowerShell
-    |
-    v
-API REST
-    |
-    v
-Controller
-    |
-    v
-Service
-    |
-    v
-HealthCheckProcessor
-    |
-    v
-Repository
-    |
-    v
-PostgreSQL
-    |
-    v
-Dashboard Web
+Dashboard-Monitoreo/
+├── dashboard.jar
+├── iniciar-dashboard.bat
+├── VERSION.txt
+└── runtime/
+    ├── bin/
+    │   └── java.exe
+    ├── conf/
+    ├── legal/
+    └── lib/
 ```
 
-## Patrón de diseño Bridge
+El paquete incluye el JDK completo para Windows x64.
 
-El proyecto incorpora elementos del patrón Bridge para separar el procesamiento de los resultados de monitoreo.
+### 8.3. Iniciar la aplicación
 
-Actualmente se encuentran implementadas la interfaz `HealthCheckProcessor`, su implementación `DefaultHealthCheckProcessor` y la inyección de dependencias mediante la interfaz.
+Ejecutar:
 
-La abstracción de aplicaciones monitoreadas y su conexión completa con los procesadores constituyen una evolución prevista de la arquitectura.
-
-El objetivo es permitir incorporar progresivamente tecnologías como IIS, Tomcat, Apache HTTP Server, Nginx y aplicaciones personalizadas, evitando acoplar las reglas de procesamiento a cada tecnología.
-
-## API REST
-
-Endpoint de recepción de monitoreo IIS:
-
-```http
-POST /healthchecks/iis
+```bat
+iniciar-dashboard.bat
 ```
 
-El backend recibe información de ejecución y resultados en formato JSON.
+También puede iniciarse desde PowerShell, ubicado en la carpeta de distribución:
 
-También dispone de un endpoint de estado:
-
-```http
-GET /status
+```powershell
+.\iniciar-dashboard.bat
 ```
 
-## Estructura del proyecto
+El launcher:
+
+1. Comprueba que exista Java dentro del paquete.
+2. Prepara la carpeta `data`.
+3. Ejecuta el JAR con el perfil `windows`.
+4. Muestra los mensajes de Spring Boot en consola.
+
+Esperar a que la aplicación termine de iniciar.
+
+Abrir en el navegador:
+
+http://localhost:8080/login
+
+### 8.4. Usuarios de demostración
+
+| Usuario | Rol |
+|---|---|
+| admin | ADMIN |
+| user | USER |
+
+Utilizar las contraseñas de demostración proporcionadas junto con la entrega académica.
+
+Las contraseñas se almacenan mediante BCrypt.
+
+Estas cuentas están destinadas exclusivamente al entorno académico y no deben utilizarse como mecanismo de autenticación para producción.
+
+### 8.5. Detener la aplicación
+
+En la consola donde se ejecuta Spring Boot:
 
 ```text
-DashboardPOOAv/
-├── app/
-│   └── dashboard/
-│       ├── src/
-│       │   ├── main/
-│       │   │   ├── java/com/dashboard/
-│       │   │   │   ├── bridge/
-│       │   │   │   ├── controller/
-│       │   │   │   ├── dto/
-│       │   │   │   ├── model/
-│       │   │   │   ├── repository/
-│       │   │   │   ├── security/
-│       │   │   │   └── service/
-│       │   │   └── resources/
-│       │   │       ├── static/
-│       │   │       └── templates/
-│       │   └── test/
-│       ├── Dockerfile
-│       ├── mvnw
-│       └── pom.xml
-├── docker-compose.yml
-└── README.md
+Ctrl+C
 ```
 
-## Requisitos
+Esperar a que finalice el proceso.
 
-- JDK 21.
-- Docker Engine.
-- Docker Compose.
-- Git.
+Para volver a iniciar, ejecutar nuevamente `iniciar-dashboard.bat`.
 
-## Configuración
+### 8.6. Persistencia de información
 
-Spring Boot utiliza dos archivos de configuración:
+La distribución utiliza H2 File.
 
-- `application.properties`: contiene la configuración general y define el perfil activo.
-- `application-dev.properties`: contiene los parámetros específicos del entorno de desarrollo, incluida la conexión a PostgreSQL y la configuración de JPA.
+Configuración:
 
-No se deben publicar contraseñas ni credenciales reales. Para ejecutar el proyecto, adaptar los parámetros de conexión al entorno local.
+```properties
+spring.datasource.url=jdbc:h2:file:./data/dashboarddb
+```
 
-## Ejecución
+La base de datos se almacena en la carpeta `data` de la distribución.
 
-Desde la raíz del repositorio, iniciar PostgreSQL:
+Archivo principal:
+
+```text
+data/dashboarddb.mv.db
+```
+
+Los datos permanecen disponibles después de cerrar y volver a iniciar la aplicación.
+
+**Importante:** no eliminar la carpeta `data` si se desea conservar la información registrada.
+
+Si se necesita realizar una copia de seguridad, detener previamente la aplicación y conservar los archivos de la base de datos.
+
+### 8.7. Consideraciones
+
+- Si el puerto 8080 está ocupado, deberá liberarse antes de iniciar.
+- No ejecutar dos instancias sobre la misma base H2 local.
+- Mantener juntos el JAR, el launcher y la carpeta runtime.
+- No modificar ni eliminar archivos del runtime incluido.
+- Extraer el paquete en una ubicación donde el usuario tenga permisos de escritura.
+
+## 9. Ejecución en Ubuntu
+
+Este procedimiento corresponde al entorno de desarrollo.
+
+### 9.1. Requisitos
+
+- Ubuntu con Java 21.
+- Docker Engine y Docker Compose, para la configuración PostgreSQL utilizada en el proyecto.
+- Maven Wrapper incluido en el repositorio.
+- Configuración de conexión PostgreSQL correspondiente al entorno.
+
+### 9.2. Preparar el entorno
+
+Desde la raíz del repositorio:
 
 ```bash
 docker compose up -d
@@ -175,34 +337,278 @@ Ingresar al proyecto:
 cd app/dashboard
 ```
 
-Ejecutar la aplicación:
+### 9.3. Ejecutar la aplicación
 
 ```bash
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Por defecto, la aplicación queda disponible en:
+El perfil `dev` utiliza la configuración PostgreSQL.
+
+La aplicación queda disponible en:
+
+http://localhost:8080/login
+
+### 9.4. Configuración
+
+Los archivos de configuración principales son:
 
 ```text
-http://localhost:8080
+src/main/resources/application.properties
+src/main/resources/application-dev.properties
+src/main/resources/application-windows.properties
 ```
 
-## Pruebas
+- `application.properties`: configuración general.
+- `application-dev.properties`: configuración del entorno Ubuntu y PostgreSQL.
+- `application-windows.properties`: configuración de Windows y H2 File.
 
-Ejecutar las pruebas automatizadas:
+No publicar contraseñas reales ni información sensible de los entornos de desarrollo.
+
+## 10. API REST
+
+El proyecto conserva endpoints para recibir resultados externos de monitoreo.
+
+### Recepción de resultados IIS
+
+```http
+POST /healthchecks/iis
+```
+
+Permite recibir información de monitoreo en formato JSON para su procesamiento.
+
+### Estado del servicio
+
+```http
+GET /status
+```
+
+Endpoint destinado a consultar el estado del servicio.
+
+Estos endpoints corresponden a la integración externa y no reemplazan al motor HTTP autónomo utilizado por el monitoreo manual y automático.
+
+El acceso efectivo a los endpoints está sujeto a la configuración de seguridad de la aplicación.
+
+## 11. Construcción del proyecto
+
+Desde Ubuntu, dentro de `app/dashboard`:
 
 ```bash
-./mvnw clean test
+./mvnw clean package
 ```
 
-## Archivos de entrega
+Este comando compila el proyecto, ejecuta las pruebas automatizadas y genera el artefacto JAR.
 
-Los scripts PowerShell y los archivos JSON utilizados para el monitoreo se entregan junto con el paquete complementario de la presentación.
+Artefacto:
 
-El código fuente y sus recursos se encuentran disponibles en este repositorio.
+```text
+target/dashboard-0.1.0-SNAPSHOT.jar
+```
 
-## Repositorio
+## 12. Construcción de la distribución Windows
+
+La distribución se genera desde Ubuntu utilizando el script existente:
+
+```text
+app/dashboard/build-windows.sh
+```
+
+Ejecutar desde `app/dashboard`:
+
+```bash
+./build-windows.sh
+```
+
+El script:
+
+1. Obtiene la versión del proyecto desde Maven.
+2. Compila el código y ejecuta las pruebas.
+3. Prepara el JAR destinado a Windows.
+4. Excluye la configuración específica de desarrollo.
+5. Verifica las dependencias y configuración H2.
+6. Reutiliza el runtime Windows y el launcher existentes.
+7. Genera `VERSION.txt`.
+8. Construye y verifica el archivo ZIP.
+
+Resultado:
+
+```text
+distribucion-windows/Dashboard-Monitoreo-Windows.zip
+```
+
+El script requiere que la distribución base ya contenga el runtime Java para Windows y el launcher BAT.
+
+No descarga automáticamente Java ni crea una distribución desde cero.
+
+La carpeta base se utiliza como origen de los archivos necesarios. El ZIP final se genera utilizando una estructura temporal.
+
+## 13. Pruebas automatizadas
+
+Las pruebas se ejecutan mediante Maven Wrapper:
+
+```bash
+./mvnw test
+```
+
+También se ejecutan durante:
+
+```bash
+./mvnw clean package
+```
+
+La batería incluye pruebas de:
+
+- Procesamiento de resultados de monitoreo.
+- Motor de Health Checks.
+- Monitoreo manual.
+- Scheduler automático.
+- Persistencia y repositorios.
+- Contexto de aplicación.
+- Configuración de seguridad, roles y CSRF.
+
+### Resultado definitivo
+
+Fecha: 20/12/2026.
+
+```text
+Tests run: 34
+Failures: 0
+Errors: 0
+Skipped: 0
+
+BUILD SUCCESS
+```
+
+Commit validado:
+
+```text
+6660a08
+```
+
+## 14. Validación funcional en Windows
+
+El paquete definitivo fue probado en Windows 11 x64.
+
+Se verificaron satisfactoriamente:
+
+- Inicio mediante `iniciar-dashboard.bat`.
+- Ejecución con Java 21 incluido.
+- Activación del perfil `windows`.
+- Conexión H2 File.
+- Inicio de Tomcat en el puerto 8080.
+- Redirección a la pantalla de login.
+- Autenticación ADMIN y USER.
+- Protección de rutas.
+- Creación y modificación de aplicaciones.
+- Activación y desactivación de aplicaciones.
+- Monitoreo manual.
+- Monitoreo automático.
+- Actualización automática del dashboard.
+- Consulta de resultados.
+- Pantallas de error.
+- Persistencia de datos después del reinicio.
+
+La distribución se considera validada para el alcance de la entrega académica.
+
+Estas pruebas no constituyen una certificación de funcionamiento en producción ni una auditoría integral de seguridad.
+
+
+
+## 15. Estructura del proyecto
+
+```text
+DashboardPOOAv/
+├── app/
+│   ├── dashboard/
+│   │   ├── src/
+│   │   │   ├── main/
+│   │   │   │   ├── java/com/dashboard/
+│   │   │   │   │   ├── bridge/
+│   │   │   │   │   ├── config/
+│   │   │   │   │   ├── controller/
+│   │   │   │   │   │   ├── api/
+│   │   │   │   │   │   └── web/
+│   │   │   │   │   ├── dto/
+│   │   │   │   │   ├── model/
+│   │   │   │   │   ├── repository/
+│   │   │   │   │   ├── security/
+│   │   │   │   │   └── service/
+│   │   │   │   └── resources/
+│   │   │   │       ├── application.properties
+│   │   │   │       ├── application-dev.properties
+│   │   │   │       ├── application-test.properties
+│   │   │   │       ├── application-windows.properties
+│   │   │   │       ├── static/
+│   │   │   │       │   ├── css/
+│   │   │   │       │   └── js/
+│   │   │   │       └── templates/
+│   │   │   └── test/java/com/dashboard/
+│   │   ├── distribucion-windows/
+│   │   │   ├── Dashboard-Monitoreo/
+│   │   │   │   ├── dashboard.jar
+│   │   │   │   ├── iniciar-dashboard.bat
+│   │   │   │   └── runtime/
+│   │   │   └── Dashboard-Monitoreo-Windows.zip
+│   │   ├── build-windows.sh
+│   │   ├── export-project.sh
+│   │   ├── Dockerfile
+│   │   ├── mvnw
+│   │   ├── mvnw.cmd
+│   │   └── pom.xml
+│   └── dashboard.zip
+├── docs/
+│   ├── 00_AnalisisRequisitos.md
+│   ├── 01_Arquitectura.md
+│   ├── 02_ModeloDominio.md
+│   ├── 03_BaseDatos.md
+│   ├── 04_DER.md
+│   ├── 05_CasosUsos.md
+│   └── 07_UML.md
+├── docker-compose.yml
+└── README.md
+```
+
+La estructura muestra los componentes principales. Se omiten los archivos compilados de `target/`, bases de datos locales, logs y archivos internos del JDK para facilitar su lectura.
+
+La distribución generada, los archivos temporales y las bases locales pueden excluirse del control de versiones.
+
+## 16. Limitaciones y alcance
+
+El proyecto fue desarrollado con fines académicos.
+
+La distribución Windows permite ejecutar y demostrar las funcionalidades principales sin preparar un entorno de desarrollo.
+
+No se incluyen dentro del alcance actual:
+
+- Despliegue productivo corporativo.
+- Integración LDAP.
+- Notificaciones SMTP.
+- Monitoreo distribuido.
+- Instalador MSI.
+- Publicación automatizada de releases.
+- Auditoría integral de seguridad.
+- Optimización avanzada de rendimiento.
+
+Estas posibilidades podrán evaluarse como evoluciones futuras.
+
+## 17. Documentación complementaria
+
+La documentación del proyecto incluye:
+
+- Registro de hitos de desarrollo.
+- Descripción técnica del sistema.
+- Diagramas de arquitectura y modelo de dominio.
+- Algoritmos utilizados.
+- Material de presentación y defensa académica.
+
+El README resume las funcionalidades y los procedimientos principales de ejecución.
+
+Para consultar decisiones arquitectónicas, evolución del proyecto y validaciones detalladas, utilizar la documentación técnica complementaria.
+
+## 18. Repositorio
+
+Código fuente:
 
 https://github.com/facusoster/DashboardPOOAv
 
-Proyecto académico – Programación Avanzada – Escuela Da Vinci.
+**Proyecto académico - Programación Avanzada - Escuela Da Vinci - 2026.**
